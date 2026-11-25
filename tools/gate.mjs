@@ -35,14 +35,12 @@ function walk(dir, out = []) {
   return out;
 }
 
-// --- version and changelog -------------------------------------------------
 const pkg = json("package.json");
 const version = pkg?.version ?? "0";
 check("package is MIT", pkg?.license === "MIT");
 const changelog = read("CHANGELOG.md");
 check("changelog names this version", changelog.includes(`## [${version}]`), `looking for ${version}`);
 
-// --- prose -----------------------------------------------------------------
 try {
   const docs = [
     "README.md",
@@ -62,7 +60,6 @@ try {
   check("two-second prose", false, String(error));
 }
 
-// --- ledgers ---------------------------------------------------------------
 try {
   const ledger = verifyLedger();
   check("ledger schema and evidence", ledger.problems.length === 0, ledger.problems.slice(0, 4).join(" | "));
@@ -82,7 +79,6 @@ try {
   check("ledger schema", false, String(error));
 }
 
-// --- tickets ---------------------------------------------------------------
 try {
   const files = readdirSync(resolve(root, "tickets")).filter((n) => n.endsWith(".md"));
   const problems = [];
@@ -108,7 +104,6 @@ try {
   check("ticket front matter", false, String(error));
 }
 
-// --- progress and status ---------------------------------------------------
 let percent = 0;
 try {
   const progress = json("state/progress.json");
@@ -121,7 +116,6 @@ try {
   check("progress file", false, String(error));
 }
 
-// --- measured 6.0 inventory ------------------------------------------------
 try {
   const scope = json("state/scope.json");
   const progress = json("state/progress.json");
@@ -143,7 +137,6 @@ try {
   check("scope inventory", false, String(error));
 }
 
-// --- snapshot ABI ----------------------------------------------------------
 try {
   const wasm = readFileSync(resolve(root, "public/brass_core.wasm"));
   const instance = new WebAssembly.Instance(new WebAssembly.Module(wasm), {});
@@ -161,7 +154,6 @@ try {
   check("snapshot ABI", false, String(error));
 }
 
-// --- receipts --------------------------------------------------------------
 try {
   const wasmReceipt = json("artifacts/receipts/wasm-build.json");
   const wasm = readFileSync(resolve(root, "public/brass_core.wasm"));
@@ -175,7 +167,6 @@ try {
   check("receipts", false, String(error));
 }
 
-// --- refusals --------------------------------------------------------------
 try {
   const source = read("src/refusals.ts");
   const ids = [...source.matchAll(/"([a-z][a-z0-9-]+)"/g)].map((m) => m[1]);
@@ -186,7 +177,6 @@ try {
   check("refusal ids", false, String(error));
 }
 
-// --- secrets ---------------------------------------------------------------
 try {
   const patterns = [
     /gh[pousr]_[A-Za-z0-9]{20,}/,
@@ -210,7 +200,6 @@ try {
   check("secret scan", false, String(error));
 }
 
-// --- repository shape ------------------------------------------------------
 for (const file of ["README.md", "AGENTS.md", "LICENSE", "CONTRIBUTING.md", ".github/workflows/ci.yml", ".github/workflows/release.yml"]) {
   check(`file ${file}`, existsSync(resolve(root, file)));
 }

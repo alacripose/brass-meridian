@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "all": 951,
+    "doc-sentence": 24,
+    "em-dash": 116,
+    "phrase": 1,
+    "punctuation": 500,
+    "sentence-budget": 26,
+    "sentences": 70,
+    "structure": 121,
+    "ui-budget": 87,
+    "word": 6
+  },
+  "root": "F:\\Documents\\brass-meridian",
+  "schema": "popit.prose-baseline/1",
+  "visible": 1340
+}

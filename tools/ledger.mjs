@@ -1,7 +1,6 @@
 // Append-only ledger helper.
 //   node tools/ledger.mjs verify
 //   node tools/ledger.mjs add tests T-0001 "claim" artifacts/receipts/test.json true
-//
 // Rows are one JSON object per line. A row is never edited; a correction is a
 // new row that names the old one in `fixes`. Files rotate by phase so an old
 // phase stays cheap to read.
