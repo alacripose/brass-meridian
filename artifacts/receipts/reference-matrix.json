@@ -1,0 +1,7 @@
+{
+  "check": "reference-matrix",
+  "rows": 8,
+  "refused": [],
+  "digests": true,
+  "pass": true
+}
