@@ -1918,6 +1918,12 @@ export class Battlefield {
 
   // Every tile shows its own state. No panel repeats it in words.
   // Walls come from the loaded map in the core, not from a copy of the numbers.
+  setZoom(value: number) {
+    this.zoom = THREE.MathUtils.clamp(value, 0.18, 2.1);
+    this.canvas.dataset.zoom = this.zoom.toFixed(2);
+    this.applyCamera();
+  }
+
   wallMeshCount(): number {
     return this.wallGroup.children.length;
   }

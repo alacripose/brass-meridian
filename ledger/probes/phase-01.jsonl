@@ -6,3 +6,4 @@
 {"seq":6,"at":"2026-12-09T15:35:46.713Z","ticket":"P2-0001","claim":"Phase 2 maze map: P8 to P10 pass with P1 to P7; map from data, refusals -3 and -5, preview route","ev":"artifacts/receipts/phase1.json","ok":true}
 {"seq":7,"at":"2026-12-09T16:01:27.256Z","ticket":"P2-0003","claim":"Phase 2 maze visible: walls drawn from the loaded map, map 1 to map 2 by the road, map 2 save keeps map, walls and towers; P1 to P12 pass","ev":"artifacts/receipts/phase1.json","ok":true}
 {"seq":8,"at":"2026-12-09T16:14:41.385Z","ticket":"P2-0004","claim":"Wall readouts: data-walls 110, data-wall-meshes 220 at map 0; boot import retries after clearMap when a community map is stored","ev":"artifacts/receipts/phase1.json","ok":true}
+{"seq":9,"at":"2026-12-09T16:36:11.540Z","ticket":"P2-0005","claim":"A new run keeps the maze: walls 110 before sim_init and 110 after; zoom states 0.61 and 1.15; gate 0->1->2","ev":"artifacts/receipts/phase1.json","ok":true}

@@ -328,6 +328,23 @@ const line = (n, clause, ok, detail) => {
     `import ${imported}, place ${placed}, load ${code}, saved ${saved.length} head ${saved[0]},${saved[1]},${saved[2]},${saved[3]}; map ${before.map} -> ${after.map}, walls ${before.walls} -> ${after.walls}, towers ${before.towers} -> ${after.towers}`);
 }
 
+// 13. a new run starts on the loaded maze, read before and after sim_init.
+{
+  const grid = JSON.parse(readFileSync(resolve(root, "data/maps/maze-01.json"), "utf8")).grid;
+  const ex = boot(7);
+  const bytes = mazeBytes(grid);
+  const ptr = ex.sim_snapshot_ptr();
+  new Uint8Array(ex.memory.buffer).set(bytes, ptr);
+  const imported = ex.sim_import_map(ptr, bytes.length);
+  const before = ex.sim_wall_count();
+  ex.sim_init(9);
+  const after = ex.sim_wall_count();
+  const route = Array.from({ length: ex.sim_route_len() }, (_, i) => [ex.sim_route_cell(i, 0), ex.sim_route_cell(i, 1)]);
+  line(13, "a new run keeps the loaded maze",
+    imported === 0 && before === 110 && after === 110 && route.length === 17,
+    `import ${imported}, walls before sim_init ${before}, after ${after}, route ${route.map((c) => c.join(",")).join(" ")}`);
+}
+
 mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });
 const pass = rows.every((r) => r.ok);
 writeFileSync(resolve(root, "artifacts/receipts/phase1.json"), `${JSON.stringify({ check: "phase-1", rows, pass }, null, 2)}\n`);

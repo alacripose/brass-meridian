@@ -2976,14 +2976,22 @@ pub extern "C" fn sim_version() -> u32 {
 #[no_mangle]
 pub extern "C" fn sim_init(seed: u32) {
     with_sim(|s| {
+        let cells = s.custom_cells;
+        let ready = s.custom_ready;
         *s = Sim::new(seed as u64);
+        s.custom_cells = cells;
+        s.custom_ready = ready;
     });
 }
 
 #[no_mangle]
 pub extern "C" fn sim_init64(lo: u32, hi: u32) {
     with_sim(|s| {
+        let cells = s.custom_cells;
+        let ready = s.custom_ready;
         *s = Sim::new(((hi as u64) << 32) | lo as u64);
+        s.custom_cells = cells;
+        s.custom_ready = ready;
     });
 }
 

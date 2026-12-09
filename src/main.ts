@@ -476,6 +476,19 @@ async function main() {
     map: () => sim.snapshot().map,
     meshes: () => world.wallMeshCount(),
     step: () => frame(performance.now()),
+    gate: (id: string) => {
+      const before = sim.snapshot().map;
+      onTile(id);
+      const code = sim.switchMap(Number(id.split(":")[1]));
+      frame(performance.now());
+      const after = sim.snapshot().map;
+      return `${before}->${after} code ${code}`;
+    },
+    zoom: (value: number) => {
+      world.setZoom(value);
+      frame(performance.now());
+      return canvas.dataset.zoom;
+    },
   };
   buildHud(offered && resumed);
   if (offlineGain > 0) hud.showToast(`${COPY.line}: +${Math.round(offlineGain)} shells.`, "good");
@@ -493,6 +506,9 @@ async function main() {
       if (state.buildKind !== null) cancelBuild();
       else hud.closeSheet();
     }
+    // Two zoom states the player can reach: Z is strategic, X is tactical.
+    if (event.key === "z" || event.key === "Z") world.setZoom(0.61);
+    if (event.key === "x" || event.key === "X") world.setZoom(1.15);
     if (event.key === "p" || event.key === "P") {
       if (state.started) {
         state.paused = !state.paused;
