@@ -108,6 +108,12 @@
       "name": "crew changes output and repair draws on reserved supply",
       "ok": true,
       "detail": "ore with one worker 0.40, with two 1.60; reserved 8.00, repair code 0"
+    },
+    {
+      "clause": 19,
+      "name": "the fault word is read from one table, broken and fine",
+      "ok": true,
+      "detail": "table running,starved,blocked,unpowered,overloaded,damaged,not built; broken mine says unpowered, running mine says running"
     }
   ],
   "pass": true

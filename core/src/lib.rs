@@ -2306,7 +2306,7 @@ impl Sim {
         self.prod_link_used = 0.0;
         for i in 0..6usize {
             if self.prod_level[i] == 0 {
-                self.prod_state[i] = 0;
+                self.prod_state[i] = 6;
                 continue;
             }
             if self.prod_damage[i] > 0.0 {
@@ -3571,6 +3571,37 @@ pub extern "C" fn sim_preview_cell(index: u32, axis: u32) -> i32 {
 }
 
 #[no_mangle]
+static PROD_FAULTS: [&str; 7] = [
+    "running",
+    "starved",
+    "blocked",
+    "unpowered",
+    "overloaded",
+    "damaged",
+    "not built",
+];
+
+#[no_mangle]
+pub extern "C" fn sim_prod_fault_count() -> u32 {
+    7
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_fault_len(code: u32) -> u32 {
+    if code as usize >= PROD_FAULTS.len() {
+        return 0;
+    }
+    PROD_FAULTS[code as usize].len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_fault_ptr(code: u32) -> *const u8 {
+    if code as usize >= PROD_FAULTS.len() {
+        return std::ptr::null();
+    }
+    PROD_FAULTS[code as usize].as_ptr()
+}
+
 static PROD_NAMES: [&str; 6] = [
     "Mine",
     "Power Plant",

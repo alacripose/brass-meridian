@@ -159,6 +159,13 @@ type Exports = {
   sim_map_tower_count(map: number): number;
   sim_wall_count(): number;
   sim_wall_cell(index: number, axis: number): number;
+  sim_prod_count(): number;
+  sim_prod_name_len(i: number): number;
+  sim_prod_name_ptr(i: number): number;
+  sim_prod_fault_count(): number;
+  sim_prod_fault_len(code: number): number;
+  sim_prod_fault_ptr(code: number): number;
+  sim_prod_info(i: number, field: number): number;
   sim_track_cost(from: number, to: number): number;
   sim_snapshot_len(): number;
   sim_snapshot_ptr(): number;
@@ -418,6 +425,30 @@ export class Sim {
 
   switchMap(map: number): number {
     return this.ex.sim_switch_map(map);
+  }
+
+  private readText(len: number, ptr: number): string {
+    return new TextDecoder().decode(new Uint8Array(this.ex.memory.buffer, ptr, len));
+  }
+
+  prodCount(): number {
+    return this.ex.sim_prod_count();
+  }
+
+  prodName(i: number): string {
+    return this.readText(this.ex.sim_prod_name_len(i), this.ex.sim_prod_name_ptr(i));
+  }
+
+  faultCount(): number {
+    return this.ex.sim_prod_fault_count();
+  }
+
+  faultName(code: number): string {
+    return this.readText(this.ex.sim_prod_fault_len(code), this.ex.sim_prod_fault_ptr(code));
+  }
+
+  prodInfo(i: number, field: number): number {
+    return this.ex.sim_prod_info(i, field);
   }
 
   walls(): Array<{ gx: number; gz: number }> {

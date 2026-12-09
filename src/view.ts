@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CELL, GRID_H, GRID_W, type Snapshot } from "./sim";
+import { faultWord } from "./prod";
 import { loadFarCore, QUAD_FLOATS, SUBVOXEL_M, type FarCore } from "./farWasm";
 
 export type Cell = { gx: number; gz: number };
@@ -11,6 +12,7 @@ export type ViewOptions = {
   hover: Cell | null;
   hoverOk: boolean;
   walls?: Cell[];
+  prod?: number[];
   paused: boolean;
   eco: { soil: number; water: number; cover: number };
   line: { buffer: number; convoy: boolean; on: boolean; rule: boolean };
@@ -133,6 +135,8 @@ export class Battlefield {
   private readonly towerSig = { value: "" };
   private readonly wallGroup = new THREE.Group();
   private wallSig = "";
+  private readonly prodLabels: THREE.Sprite[] = [];
+  private prodSig = "";
   private readonly enemies: EnemySlot[] = [];
   private readonly projectiles: THREE.Mesh[] = [];
   private readonly beams: THREE.LineSegments;
@@ -1708,6 +1712,7 @@ export class Battlefield {
     this.applySeason(Math.round(snap.world.season));
     this.applyChunks(snap);
     this.applyWalls(snap.map, options.walls ?? []);
+    this.applyProd(options.prod ?? []);
     if (snap.score !== this.scoreShown) {
       this.scoreShown = snap.score;
       this.drawScore(snap.score);
@@ -1918,6 +1923,48 @@ export class Battlefield {
 
   // Every tile shows its own state. No panel repeats it in words.
   // Walls come from the loaded map in the core, not from a copy of the numbers.
+  // The state word sits on the building it belongs to. It is text, not a colour.
+  applyProd(states: number[]) {
+    const ids = ["city:0", "city:1", "city:2", "city:3", "repair:0", "survey:0"];
+    const sig = states.join(",");
+    if (sig === this.prodSig) return;
+    this.prodSig = sig;
+    ids.forEach((id, i) => {
+      const tile = this.tiles.find((t) => t.id === id);
+      if (!tile) return;
+      let sprite = this.prodLabels[i];
+      if (!sprite) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 64;
+        const texture = new THREE.CanvasTexture(canvas);
+        sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
+        sprite.scale.set(4.2, 1.05, 1);
+        this.prodLabels[i] = sprite;
+        this.scene.add(sprite);
+      }
+      const word = faultWord(states[i] ?? 0);
+      const canvas = (sprite.material.map as THREE.CanvasTexture).image as HTMLCanvasElement;
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(8,18,20,0.82)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = word === "running" ? "#4ecfc3" : "#f0c454";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+        ctx.fillStyle = word === "running" ? "#9fe6dc" : "#f0c454";
+        ctx.font = "bold 30px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(word, canvas.width / 2, canvas.height / 2);
+      }
+      (sprite.material.map as THREE.CanvasTexture).needsUpdate = true;
+      const p = tile.group.position;
+      sprite.position.set(p.x, p.y + 3.1, p.z);
+    });
+  }
+
   setZoom(value: number) {
     this.zoom = THREE.MathUtils.clamp(value, 0.18, 2.1);
     this.canvas.dataset.zoom = this.zoom.toFixed(2);

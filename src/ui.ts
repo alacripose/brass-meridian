@@ -1,6 +1,7 @@
 import { CONTRACTS, COPY, DISTRICTS, TOWERS } from "./copy";
 import { exampleMap, loadMapMeta, MAP_BUDGET } from "./map";
 import type { ClockView, Snapshot } from "./sim";
+import { rows } from "./prod";
 
 export type HudModel = {
   towerCost: (kind: number) => number;
@@ -38,7 +39,7 @@ export type HudActions = {
 
 // Popit is contextual tools for a selected subject. The only subjects are a tower
 // and the survey post, so there are two sheets and no dock.
-type SheetKind = "tower" | "map";
+type SheetKind = "tower" | "map" | "city";
 
 const money = (n: number) => Math.floor(Math.max(0, n)).toLocaleString("en-US");
 
@@ -407,10 +408,10 @@ export class Hud {
       }
     }
     const sheetLabel =
-      this.sheetKind === "map" ? COPY.survey : TOWERS[snap.towers[this.selected].kind].name;
+      this.sheetKind === "map" ? COPY.survey : this.sheetKind === "city" ? "City" : TOWERS[snap.towers[this.selected].kind].name;
     this.sheetTitle.textContent = sheetLabel;
     this.sheet.setAttribute("aria-label", sheetLabel);
-    this.sheetBody.innerHTML = this.sheetKind === "map" ? this.mapSheet(snap) : this.towerSheet(snap);
+    this.sheetBody.innerHTML = this.sheetKind === "map" ? this.mapSheet(snap) : this.sheetKind === "city" ? this.citySheet() : this.towerSheet(snap);
     this.refreshButtons();
   }
 
@@ -441,6 +442,21 @@ export class Hud {
         <button type="button" class="primary" data-contour="card" data-act="upgrade" ${maxed ? 'data-maxed="1"' : `data-need-brass="${Math.round(upBrass)}" data-need-ingots="${Math.round(upIngots)}"`} ${disabled}>${upgradeLabel}</button>
         <button type="button" class="ghost" data-contour="card" data-act="sell">${COPY.sell} +${money(sell)}</button>
       </div>`;
+  }
+
+  // One table of words, shared with the board.
+  private citySheet(): string {
+    const list = rows()
+      .map(
+        (r) => `      <article class="city-row" data-contour="card">
+        <div class="city-main">
+          <div class="city-title"><h3>${r.name}</h3><span class="tag ${r.state === "running" ? "good" : ""}">${r.state}</span></div>
+          <div class="city-facts"><span>in <b>${r.input}</b></span><span>out <b>${r.output}</b></span><span>buffer <b>${r.buffer.toFixed(0)} / ${r.cap.toFixed(0)}</b></span><span>crew <b>${r.crew}</b></span></div>
+        </div>
+      </article>`,
+      )
+      .join("");
+    return `<section class="subblock" data-contour="card"><div class="subhead"><span class="micro">City</span><span class="tag">${rows().length} buildings</span></div>${list}</section>`;
   }
 
   private mapSheet(snap: Snapshot): string {

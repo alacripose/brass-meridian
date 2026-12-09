@@ -450,6 +450,32 @@ const prodName = (ex, i) => {
     `ore with one worker ${one.toFixed(2)}, with two ${two.toFixed(2)}; reserved ${reserved.toFixed(2)}, repair code ${repair}`);
 }
 
+// 19. a broken chain shows its word where the player reads it.
+{
+  const ex = boot(7);
+  const fault = (code) => {
+    const len = ex.sim_prod_fault_len(code);
+    const ptr = ex.sim_prod_fault_ptr(code);
+    return Buffer.from(new Uint8Array(ex.memory.buffer, ptr, len)).toString();
+  };
+  const words = [];
+  for (let i = 0; i < ex.sim_prod_fault_count(); i++) words.push(fault(i));
+  ex.sim_prod_build(0);
+  ex.sim_prod_worker(0, 1);
+  ex.sim_prod_step(1000);
+  const brokenMine = fault(ex.sim_prod_info(0, 1));
+  ex.sim_prod_build(1);
+  ex.sim_prod_build(1);
+  ex.sim_prod_worker(1, 2);
+  ex.sim_prod_step(1000);
+  ex.sim_prod_step(1000);
+  const goodMine = fault(ex.sim_prod_info(0, 1));
+  line(19, "the fault word is read from one table, broken and fine",
+    words.length === 7 && words.join(",") === "running,starved,blocked,unpowered,overloaded,damaged,not built" &&
+      brokenMine === "unpowered" && goodMine === "running",
+    `table ${words.join(",")}; broken mine says ${brokenMine}, running mine says ${goodMine}`);
+}
+
 mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });
 const pass = rows.every((r) => r.ok);
 writeFileSync(resolve(root, "artifacts/receipts/phase1.json"), `${JSON.stringify({ check: "phase-1", rows, pass }, null, 2)}\n`);

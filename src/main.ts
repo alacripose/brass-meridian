@@ -189,6 +189,10 @@ function onTile(id: string) {
     else if (code === -3) refuse(COPY.reasonConvoy);
     return;
   }
+  if (kind === "city" || kind === "repair" || kind === "survey") {
+    hud.openSheet("city");
+    return;
+  }
   if (kind === "track") {
     const code = sim.switchMap(index);
     if (code === 0) {
@@ -361,6 +365,31 @@ async function loadContour() {
   }
 }
 
+const CITY_IO = ["energy → ore", "brass → energy", "ore + energy → brass", "buffer + link", "ore → reserved repair", "energy → research"];
+
+function readCityNow(): number[] {
+  const states: number[] = [];
+  const list = [];
+  for (let i = 0; i < sim.prodCount(); i++) {
+    const code = sim.prodInfo(i, 1);
+    const level = sim.prodInfo(i, 0);
+    states.push(level === 0 ? 6 : code);
+    list.push({
+      name: sim.prodName(i),
+      input: (CITY_IO[i].split("→")[0] ?? "").trim(),
+      output: (CITY_IO[i].split("→")[1] ?? "").trim(),
+      level,
+      crew: sim.prodInfo(i, 2),
+      buffer: sim.prodInfo(i, 5),
+      cap: sim.prodInfo(i, 8),
+      state: level === 0 ? "not built" : faultWord(code),
+    });
+  }
+  setRows(list);
+  canvas.dataset.city = states.map((c) => faultWord(c)).join(",");
+  return states;
+}
+
 function frame(now: number) {
   const previous = lastSnapshot;
   const elapsed = lastTime ? Math.min(120, now - lastTime) : 16;
@@ -411,6 +440,7 @@ function frame(now: number) {
   world.update({
     snapshot: snap,
     walls: sim.walls(),
+    prod: readCityNow(),
     selectedTower: state.selected >= 0 ? state.selected : null,
     buildKind: state.buildKind,
     hover: state.hover,
@@ -434,6 +464,7 @@ let lastExpedition = false;
 
 // @ts-expect-error the node loader carries no types, and the page bundles it.
 import { mazeBytes } from "../tools/maze.mjs";
+import { faultWord, loadWords, setRows } from "./prod";
 import maze01 from "../data/maps/maze-01.json";
 
 // The maze is data. The page reads the same file the probe reads.
@@ -470,6 +501,30 @@ async function main() {
   }
   loadMaze(sim);
   installWorld();
+  loadWords(sim);
+  const inOut = CITY_IO;
+  const readCity = () => {
+    const states: number[] = [];
+    const list = [];
+    for (let i = 0; i < sim.prodCount(); i++) {
+      const code = sim.prodInfo(i, 1);
+      const level = sim.prodInfo(i, 0);
+      states.push(code);
+      list.push({
+        name: sim.prodName(i),
+        input: (inOut[i].split("→")[0] ?? "").trim(),
+        output: (inOut[i].split("→")[1] ?? "").trim(),
+        level,
+        crew: sim.prodInfo(i, 2),
+        buffer: sim.prodInfo(i, 5),
+        cap: sim.prodInfo(i, 8),
+        state: level === 0 ? "not built" : faultWord(code),
+      });
+    }
+    setRows(list);
+    return states;
+  };
+  canvas.dataset.city = readCity().map((c) => faultWord(c)).join(",");
   // A readout for the harness: the wall cell count, the map id and the mesh count.
   (window as unknown as { bm: unknown }).bm = {
     walls: () => sim.walls().length,

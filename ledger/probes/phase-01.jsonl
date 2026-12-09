@@ -8,3 +8,4 @@
 {"seq":8,"at":"2026-12-09T16:14:41.385Z","ticket":"P2-0004","claim":"Wall readouts: data-walls 110, data-wall-meshes 220 at map 0; boot import retries after clearMap when a community map is stored","ev":"artifacts/receipts/phase1.json","ok":true}
 {"seq":9,"at":"2026-12-09T16:36:11.540Z","ticket":"P2-0005","claim":"A new run keeps the maze: walls 110 before sim_init and 110 after; zoom states 0.61 and 1.15; gate 0->1->2","ev":"artifacts/receipts/phase1.json","ok":true}
 {"seq":10,"at":"2026-12-09T16:46:48.216Z","ticket":"P3-0001","claim":"Phase 3 city production: six buildings, power, buffers, link cap, five faults, crew and reserved repair; P1 to P18 pass","ev":"artifacts/receipts/phase1.json","ok":true}
+{"seq":11,"at":"2026-12-09T16:58:36.671Z","ticket":"P3-0002","claim":"Fault words from one core table, shown on the board and in the city sheet; P19 passes with unpowered and running","ev":"artifacts/receipts/phase1.json","ok":true}
