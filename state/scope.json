@@ -2,7 +2,7 @@
   "updated": "2026-11-19",
   "label": "6.0",
   "note": "Measured 6.0 inventory. Counts come from the live tree and the family references in docs/RECONCILIATION.md.",
-  "rubric": "have is a measured capability count; need is the reference count; percent is total have divided by total need.",
+  "rubric": "have is a measured capability count, and need is the reference count. Percent is total have divided by total need.",
   "areas": [
     {
       "id": "A01",
