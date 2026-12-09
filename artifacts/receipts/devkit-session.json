@@ -1,6 +1,6 @@
 {
   "schema": "popit.devkit-session/2",
-  "at": "2026-12-09T07:34:47.586Z",
+  "at": "2026-12-09T07:37:57.645Z",
   "project": "brass-meridian",
   "ticket": "T-0016@brass-meridian",
   "door": "orchestration-devkit/target/release/devkit-example.exe",
@@ -129,8 +129,8 @@
     {
       "path": "ledger/health/phase-08.jsonl",
       "held": true,
-      "bytes": 568,
-      "digest": "blake3:ce24c2c80783abf3e075a0f0876f2c323a5db3fac92db7c6a71f0ad624a1ed7d"
+      "bytes": 814,
+      "digest": "blake3:f1dd4a3f7725e955d67ce482176fda86d60d4e572c1bb574236f62de0b3439d7"
     },
     {
       "path": "ledger/improvements/phase-08.jsonl",
@@ -141,8 +141,8 @@
     {
       "path": "ledger/probes/phase-08.jsonl",
       "held": true,
-      "bytes": 428,
-      "digest": "blake3:5395633d1e6eefbda8853e3989c611afce80cc4e8d03e4cbc041f5c8d57a812c"
+      "bytes": 638,
+      "digest": "blake3:c9ff7e82a05c9feb2d3193a58a0fde269519f3234cf7fd219db9d8b0e1640029"
     },
     {
       "path": "ledger/tests/phase-08.jsonl",
@@ -166,7 +166,7 @@
       "path": "artifacts/receipts/gate.json",
       "held": true,
       "bytes": 5114,
-      "digest": "blake3:c0d19ffbcc8c606bb751ebc8bd85d70486982277345d494ad6de0a47e4d26389"
+      "digest": "blake3:c57c1660a0358b06479e45a7831e9150b02b11d3839bebd96665aee45c1b1399"
     },
     {
       "path": "artifacts/receipts/phase-08-failures.json",
