@@ -94,6 +94,11 @@ export class Battlefield {
   private farBuilt = new Set<string>();
   private farSeed = 2468n;
   private farPlanned = false;
+  // The family world's own columns: `tools/far-sample.mjs` shows 8 m of flat sea west
+  // of chunk 0 and hills up to 24 m around (6, 2). The rings are sampled there, so
+  // distance shows relief instead of water.
+  private farOrigin = { cx: 6, cz: 2 };
+  private farDrop: number | null = null;
   private scoreTex?: THREE.CanvasTexture;
   private scoreShown = -1;
   private readonly towerGroup = new THREE.Group();
@@ -406,26 +411,43 @@ export class Battlefield {
     const key = `${cx},${cz},${tier}`;
     if (this.farBuilt.has(key)) return;
     this.farBuilt.add(key);
-    const { quads, count } = core.chunk(this.farSeed, cx, 0, cz, tier);
+    const { quads, count } = core.chunk(this.farSeed, this.farOrigin.cx + cx, 0, this.farOrigin.cz + cz, tier);
     this.canvas.dataset.chunks = String(this.farBuilt.size);
     if (count === 0) return;
     const position: number[] = [];
     const color: number[] = [];
     const tints: Array<[number, number, number]> = [
-      [0.07, 0.13, 0.13],
-      [0.09, 0.12, 0.14],
-      [0.11, 0.1, 0.14],
+      [0.26, 0.42, 0.4],
+      [0.34, 0.44, 0.38],
+      [0.22, 0.3, 0.38],
     ];
+    // Height on the field is what the eye reads as a step: the family's own
+    // census height lifts a cell's colour, cell by cell.
+    const lift = (y: number) => Math.min(0.35, Math.max(0, (y - drop) / 40));
     const base = tints[Math.max(0, Math.min(2, tier - 5))];
     const step = SUBVOXEL_M;
     // The far field's own column starts at its chunk floor; the drop puts the
-    // measured ground on the line the play field stands on.
+    // lowest measured ground on the line the play field stands on, so the relief
+    // rises above the board rather than hanging under it.
     const ox = cx * 32;
     const oz = cz * 32;
-    const drop = 13.8;
+    if (this.farDrop === null) {
+      let lowest = Infinity;
+      for (let i = 0; i < count; i++) {
+        const o = i * QUAD_FLOATS;
+        if (quads[o] !== 3) continue;
+        lowest = Math.min(lowest, quads[o + 1] * step);
+      }
+      // Lifted above the board's own plate: the plate covers the ground the far
+      // field would otherwise sit under.
+      this.farDrop = Number.isFinite(lowest) ? lowest - 1.6 : 0;
+      this.canvas.dataset.drop = this.farDrop.toFixed(2);
+    }
+    const drop = this.farDrop;
     const push = (x: number, y: number, z: number) => {
       position.push(x, y - drop, z);
-      color.push(base[0], base[1], base[2]);
+      const k = lift(y);
+      color.push(base[0] + k, base[1] + k, base[2] + k);
     };
     for (let i = 0; i < count; i++) {
       const o = i * QUAD_FLOATS;
@@ -1160,7 +1182,7 @@ export class Battlefield {
       if (this.pointers.size === 2) {
         const next = this.pointerDistance();
         if (this.pinchDist > 0) {
-          this.zoom = THREE.MathUtils.clamp(this.zoom * (next / this.pinchDist), 0.62, 2.1);
+          this.zoom = THREE.MathUtils.clamp(this.zoom * (next / this.pinchDist), 0.18, 2.1);
           this.applyCamera();
         }
         this.pinchDist = next;
@@ -1202,7 +1224,7 @@ export class Battlefield {
       "wheel",
       (event) => {
         event.preventDefault();
-        this.zoom = THREE.MathUtils.clamp(this.zoom * (event.deltaY > 0 ? 0.92 : 1.08), 0.62, 2.1);
+        this.zoom = THREE.MathUtils.clamp(this.zoom * (event.deltaY > 0 ? 0.92 : 1.08), 0.18, 2.1);
         this.applyCamera();
       },
       { passive: false },
