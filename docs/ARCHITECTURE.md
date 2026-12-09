@@ -137,7 +137,8 @@ A tap raycasts a ground plane and rounds to a cell.
 
 `src/ui.ts` is plain DOM. It has no framework and no state of its own beyond the open sheet. The dock holds Build, City, Map, and Intel.
 
-The City sheet holds works, the marsh card, and the shell line card. The Map sheet holds districts, contracts, and the survey importer.
+The Build sheet holds the four towers, and the Map sheet holds contracts and the survey importer.
+The city works, the marsh, the shell line and the track are tiles on the field.
 
 `src/map.ts` validates survey JSON before the core sees a byte. It checks schema, generator, author, license, cell count, bounds, and route.
 

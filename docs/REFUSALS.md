@@ -36,9 +36,9 @@ The affordance refresh reads `data-maxed` first. A maxed button stays disabled.
 
 ## `prose-overflow`
 
-A doc sentence is over 24 words. A paragraph is over 3 sentences, or a UI string is over 18 words.
+A doc sentence is over 18 words. A paragraph is over 3 sentences.
 
-The gate names the line. Fix the line, not the limit.
+A UI string is over 12 words or 56 characters. The gate names the line.
 
 ## `secret-in-repo`
 
@@ -104,7 +104,7 @@ The fee is charged before the first leg. A failed launch keeps the brass.
 
 A convoy is requested with an empty buffer.
 
-The line keeps state and logs nothing. The button stays disabled.
+The line keeps state and logs nothing. The buffer tile stays dark.
 
 ## `line-blocked`
 

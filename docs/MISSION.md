@@ -18,9 +18,10 @@ The 6.0 interview is complete. All 100 answers are in `docs/QUESTIONS-6.0.md` an
 
 ## What is proved
 
-- 28 Rust tests pass.
-- 30 client tests pass against the real wasm.
-- The headless probe passes 99 checks.
+- 40 Rust tests pass.
+- 36 client tests pass against the real wasm.
+- The headless probe passes 123 checks.
+- The city, marsh, line and track are world tiles.
 - The production build succeeds.
 - CI has passed `check` and `deploy` on the public repo.
 - Survey validation refuses a sealed, over-budget, or anonymous file.
@@ -29,10 +30,9 @@ The 6.0 interview is complete. All 100 answers are in `docs/QUESTIONS-6.0.md` an
 
 ## Next 120 minutes
 
-1. Keep the city, marsh, line and track as world tiles, not sheet controls.
-2. Build the 34 point loadout with the six Axis star tags.
-3. Tag `v0.4.0` only after the tree is clean and CI is green.
-4. Then start T-0017, production cells and seven resources.
+1. Build the 34 point loadout with the six Axis star tags.
+2. Tag `v0.4.0` only after the tree is clean and CI is green.
+3. Then start T-0017, production cells and seven resources.
 
 ## After that
 

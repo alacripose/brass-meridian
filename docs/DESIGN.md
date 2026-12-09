@@ -56,7 +56,7 @@ Actions trade one habitat for another. Open sluice raises water and lowers soil.
 
 Plant cover raises vegetation and lowers water. Reed harvest pays brass and lowers cover.
 
-The panel names the cause of the current shift. The marsh moves at a quarter rate outside Coldwater.
+The marsh tile shows its own water, cover and reed stock. It moves at a quarter rate outside Coldwater.
 
 ## Shell line
 
