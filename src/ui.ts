@@ -165,7 +165,7 @@ export class Hud {
         <span class="brand-mark large" aria-hidden="true"></span>
         <span class="eyebrow">${COPY.mode}</span>
         <h1>${COPY.brand}</h1>
-        <p class="lead">${COPY.startLead}</p>
+        <p class="lead">${COPY.title} · ${COPY.startLead}</p>
         <div class="curtain-actions">${actions}</div>
       </div>`;
     this.curtain.classList.add("show");

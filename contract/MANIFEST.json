@@ -2,6 +2,12 @@
   "schema": "brass-meridian.contract-manifest/1",
   "at": "2026-12-09T08:30:00.000Z",
   "why": "The contract of record is the design analysis and the files that read it. They live in a sibling project, so this repo holds a copy pinned by digest. A copy is used, not a path pin, because the sibling moves and brass-meridian must not drift from a moving file.",
+  "name_reading": {
+    "project": "Brass Meridian",
+    "why": "The project keeps its own name. The repo, the package, the module, the page title, the workflow and the deploy path stay Brass Meridian. The document governs the world, so its words are read inside the game: the region, the survey, the interline, and the title a player sees.",
+    "in_game_title": "Confluent Dreams",
+    "where": "The title text a player reads inside the game. The project name is not changed by it."
+  },
   "source": {
     "project": "ala_civ_bots_prototype",
     "root": "<home>/Documents/ala_civ_bots_prototype",

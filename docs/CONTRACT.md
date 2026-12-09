@@ -54,3 +54,25 @@ A probe or a test must show the behaviour. A ledger row must name that evidence.
 
 - The refused act names its reason in one line, under the wave bar. The short counter still goes dark and the plot still turns red.
 - The reason strings are in `src/copy.ts`. They are twelve words or fewer.
+
+## The far field
+
+The far field comes from `shploingus-clean` at revision `88f33a3`. Three rules are taken from that tree.
+
+- The rung law is in `docs/lod-ladder.md`. One doubling of the cell is one rung. A rung is full at four pixels and retires at one.
+- The census and merge rule is in `far_terrain.rs`. A run of cells with the same answer becomes one rectangle.
+- The fragment treatment is in `LOD-0001.wgsl`. The colour mixes 35 percent toward the rung colour. The geometry lifts by the rung index.
+
+The Rust mesher cannot be lifted as it stands. It needs a voxel octree and a 32 cubed chunk. It also needs a WGSL pipeline and a WebGPU frame.
+
+This game runs three.js on WebGL. So the three rules are carried across, and `src/far.ts` builds the mesh in the game's own units.
+
+The old renderer drew one tile per chunk. The far field now draws every cell of the face. Cells with the same answer merge, and the cell edges show.
+
+The canvas reports the count in `data-far` and the cell count in `data-cells`.
+
+## The name
+
+The project keeps its own name. The repo, the package, the module, the page title, the workflow and the deploy path stay Brass Meridian.
+
+The document governs the world, so its words are read inside the game. The title a player reads on the start card is Confluent Dreams. `contract/MANIFEST.json` records that reading under `name_reading`.

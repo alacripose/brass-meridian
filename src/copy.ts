@@ -46,6 +46,8 @@ export const DISTRICTS = [
 
 export const COPY = {
   brand: "Brass Meridian",
+  // The document's name for the game, read where a player reads a title.
+  title: "Confluent Dreams",
   mode: "Open Frontier",
   boot: "Waking the line.",
   bootFail: "Could not start. Reload.",

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { CELL, GRID_H, GRID_W, type Snapshot } from "./sim";
+import { FULL_PX, farCellCount, farColour, farRuns, rungFor } from "./far";
 
 export type Cell = { gx: number; gz: number };
 
@@ -335,9 +336,10 @@ export class Battlefield {
     this.scene.add(this.tileGroup);
   }
 
+  // The far field, in the family's own law. See `src/far.ts` for the source revision.
   private applyChunks(snap: Snapshot) {
     const sig = `${snap.world.face}:${snap.chunkEpoch}:${snap.chunks
-      .map((c) => `${c.face}.${c.qx}.${c.qz}.${c.lod}`)
+      .map((c) => `${c.face}.${c.qx}.${c.qz}.${c.lod}.${c.active ? 1 : 0}`)
       .join("|")}`;
     if (sig === this.chunkSig) return;
     this.chunkSig = sig;
@@ -349,36 +351,102 @@ export class Battlefield {
       if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
       else mat?.dispose();
     }
-    const colors = [0x53d6c7, 0xd9a85f, 0x6e5b80];
-    for (const chunk of snap.chunks) {
-      if (chunk.face !== snap.world.face) continue;
-      const size = 8;
-      const x = chunk.qx * size + size / 2 - 16;
-      const z = chunk.qz * size + size / 2 - 16;
-      const color = colors[Math.min(2, Math.max(0, chunk.lod))];
-      // The slab bevel tops out near 0.22, so the chunk wire sits above it.
-      const y = 0.26;
-      const outline = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(size - 0.12, 0.02, size - 0.12)),
-        new THREE.LineBasicMaterial({
-          color,
-          transparent: true,
-          opacity: chunk.active ? 0.85 : 0.45,
-        }),
-      );
-      outline.position.set(x, y, z);
-      this.chunkGroup.add(outline);
-      const here = chunk.qx === Math.floor(snap.world.x / 8) && chunk.qz === Math.floor(snap.world.z / 8);
-      if (here) {
-        const marker = new THREE.Mesh(
-          new THREE.RingGeometry(1.4, 1.7, 4),
-          new THREE.MeshBasicMaterial({ color: 0xf4cd87, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
-        );
-        marker.rotation.x = -Math.PI / 2;
-        marker.rotation.z = Math.PI / 4;
-        marker.position.set(x, y + 0.004, z);
-        this.chunkGroup.add(marker);
+    const quads = farRuns(snap.chunks, snap.world.face);
+    const rung = rungFor(FULL_PX);
+    const bases: Array<[number, number, number]> = [
+      [0.33, 0.84, 0.78],
+      [0.85, 0.66, 0.37],
+      [0.43, 0.36, 0.5],
+    ];
+    const position: number[] = [];
+    const color: number[] = [];
+    for (const quad of quads) {
+      const lod = Math.min(2, Math.max(0, Math.round(quad.lod)));
+      const base = bases[lod];
+      const shade = 0.55 + Math.min(0.45, Math.max(0, (quad.h + 3) / 16));
+      const lit: [number, number, number] = [base[0] * shade, base[1] * shade, base[2] * shade];
+      const rgb = farColour(lit, quad.rung);
+      const y = 0.235;
+      const inset = 0.3;
+      const x0 = quad.x - quad.w / 2 + inset;
+      const x1 = quad.x + quad.w / 2 - inset;
+      const z0 = quad.z - quad.d / 2 + inset;
+      const z1 = quad.z + quad.d / 2 - inset;
+      // The far field is the world beyond the field. The field itself stays clear.
+      const fx0 = -8.5;
+      const fx1 = 8.5;
+      const fz0 = -6.5;
+      const fz1 = 6.5;
+      const bands: Array<[number, number, number, number]> = [];
+      if (z0 < fz0) bands.push([x0, z0, x1, Math.min(z1, fz0)]);
+      if (z1 > fz1) bands.push([x0, Math.max(z0, fz1), x1, z1]);
+      const mz0 = Math.max(z0, fz0);
+      const mz1 = Math.min(z1, fz1);
+      if (mz1 > mz0) {
+        if (x0 < fx0) bands.push([x0, mz0, Math.min(x1, fx0), mz1]);
+        if (x1 > fx1) bands.push([Math.max(x0, fx1), mz0, x1, mz1]);
       }
+      for (const [bx0, bz0, bx1, bz1] of bands) {
+        if (bx1 - bx0 < 0.05 || bz1 - bz0 < 0.05) continue;
+        const corners: Array<[number, number]> = [
+          [bx0, bz0],
+          [bx1, bz0],
+          [bx1, bz1],
+          [bx0, bz0],
+          [bx1, bz1],
+          [bx0, bz1],
+        ];
+        for (const [x, z] of corners) {
+          position.push(x, y, z);
+          color.push(rgb[0], rgb[1], rgb[2]);
+        }
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+    const mesh = new THREE.Mesh(
+      geometry,
+      new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    this.chunkGroup.add(mesh);
+    // The cell edges, so the world reads as cells at distance and not as one slab.
+    const edge: number[] = [];
+    const cells = new Set<string>();
+    for (const chunk of snap.chunks) {
+      if (chunk.face !== snap.world.face || !chunk.active) continue;
+      cells.add(`${chunk.qx},${chunk.qz}`);
+    }
+    for (const key of cells) {
+      const [qx, qz] = key.split(",").map(Number);
+      const x = qx * 8 - 16;
+      const z = qz * 8 - 16;
+      edge.push(x, 0.24, z, x + 8, 0.24, z, x + 8, 0.24, z, x + 8, 0.24, z + 8);
+      edge.push(x + 8, 0.24, z + 8, x, 0.24, z + 8, x, 0.24, z + 8, x, 0.24, z);
+    }
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(edge, 3));
+    this.chunkGroup.add(
+      new THREE.LineSegments(
+        edgeGeo,
+        new THREE.LineBasicMaterial({ color: 0xd9a85f, transparent: true, opacity: 0.28 }),
+      ),
+    );
+    this.canvas.dataset.far = String(farCellCount(quads));
+    this.canvas.dataset.cells = String(cells.size);
+    this.canvas.dataset.rung = String(rung);
+    const here = snap.chunks.find(
+      (c) => c.face === snap.world.face && c.qx === Math.floor(snap.world.x / 8) && c.qz === Math.floor(snap.world.z / 8),
+    );
+    if (here) {
+      const marker = new THREE.Mesh(
+        new THREE.RingGeometry(1.4, 1.7, 4),
+        new THREE.MeshBasicMaterial({ color: 0xf4cd87, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+      );
+      marker.rotation.x = -Math.PI / 2;
+      marker.rotation.z = Math.PI / 4;
+      marker.position.set(here.qx * 8 + 4 - 16, 0.26, here.qz * 8 + 4 - 16);
+      this.chunkGroup.add(marker);
     }
   }
 
@@ -1049,6 +1117,9 @@ export class Battlefield {
     this.camera.position.set(this.target.x, 40, this.target.z + 27);
     this.camera.lookAt(this.target.x, 0, this.target.z - 1);
     this.camera.updateProjectionMatrix();
+    // The far field is the world at distance. It shows when the camera pulls back.
+    this.chunkGroup.visible = this.zoom <= 1.05;
+    this.canvas.dataset.zoom = this.zoom.toFixed(2);
   }
 
   private makeTower(kind: number, level: number): THREE.Group {
