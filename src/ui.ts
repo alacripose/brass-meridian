@@ -197,6 +197,8 @@ export class Hud {
   note(reason: string): void {
     const el = this.root.querySelector<HTMLElement>("[data-k=reason]");
     if (!el) return;
+    const bar = this.root.querySelector<HTMLElement>(".wavebar")?.getBoundingClientRect();
+    if (bar) el.style.top = `${Math.round(bar.bottom + 6)}px`;
     el.textContent = reason;
     el.classList.add("show");
     window.clearTimeout(this.noteTimer);
