@@ -1,10 +1,19 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { QUAD_FLOATS, farCoreFromBytes } from "../src/farWasm";
+import { QUAD_FLOATS, farCoreFromBytes, farCoreUrl } from "../src/farWasm";
 
 // The far field is the family's mesher, so these tests read the module the build
 // produced rather than a rule restated in TypeScript.
 const bytes = readFileSync("public/far_core.wasm");
+
+describe("far field module path", () => {
+  it("carries the page base, so a sub-path deploy can fetch it", () => {
+    // The live page is served under /brass-meridian/, not at the site root.
+    expect(farCoreUrl("/brass-meridian/")).toBe("/brass-meridian/far_core.wasm");
+    expect(farCoreUrl("/brass-meridian")).toBe("/brass-meridian/far_core.wasm");
+    expect(farCoreUrl("/")).toBe("/far_core.wasm");
+  });
+});
 
 describe("far field wasm boundary", () => {
   it("answers the family's ladder", async () => {

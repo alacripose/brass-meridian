@@ -368,8 +368,9 @@ export class Battlefield {
             this.planFarField();
           }
         })
-        .catch(() => {
-          this.canvas.dataset.far = "off";
+        .catch((err: unknown) => {
+          // Name the reason: a bare "off" hid a wrong module path on the live site.
+          this.canvas.dataset.far = `off:${String(err instanceof Error ? err.message : err)}`;
         });
       if (here) this.markHere(here.qx, here.qz);
       return;

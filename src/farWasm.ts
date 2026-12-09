@@ -53,8 +53,13 @@ function wrap(exports: Exports): FarCore {
 
 let cache: Promise<FarCore> | null = null;
 
+/** Where the deployed page serves the module: the page is not always at the site root. */
+export function farCoreUrl(base: string = import.meta.env.BASE_URL ?? "/"): string {
+  return `${base.endsWith("/") ? base : `${base}/`}far_core.wasm`;
+}
+
 /** Load the far-field module once. */
-export function loadFarCore(url = "/far_core.wasm"): Promise<FarCore> {
+export function loadFarCore(url = farCoreUrl()): Promise<FarCore> {
   if (cache) return cache;
   cache = (async () => {
     const res = await fetch(url);
