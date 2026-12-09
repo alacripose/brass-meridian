@@ -1,8 +1,8 @@
 {
   "ok": true,
   "kind": "headless-probe",
-  "at": "2026-12-09T14:54:57.998Z",
-  "sha256": "e57f743677d4e852d4158201d0182e7cadf28de4cc0e4ca0bef1047616e6f809",
+  "at": "2026-12-09T15:47:55.470Z",
+  "sha256": "64c5c73f50feafa5908cfc8c97a8728c0b07291bfc9676db68443bcfa14b9c1d",
   "checks": [
     {
       "name": "snapshot length",
@@ -620,5 +620,5 @@
       "detail": "1"
     }
   ],
-  "bytes": 92271
+  "bytes": 93902
 }

@@ -1099,7 +1099,7 @@ impl Sim {
     }
 
     fn terrain_at(&self, map: u8, gx: usize, gz: usize) -> bool {
-        if self.custom_ready && map == self.map {
+        if self.custom_ready && (map == 2 || map == self.map) {
             return self.custom_cells[idx(gx, gz)];
         }
         base_terrain(map, gx, gz)

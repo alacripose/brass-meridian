@@ -1,9 +1,9 @@
 {
   "ok": true,
   "kind": "wasm-build",
-  "at": "2026-12-09T15:33:40.766Z",
-  "bytes": 93893,
-  "sha256": "c2178d2d2bff69f6f4364b4c061155a53bef033f3f1831a54e53cb8d9f67d88a",
+  "at": "2026-12-09T15:47:06.491Z",
+  "bytes": 93902,
+  "sha256": "64c5c73f50feafa5908cfc8c97a8728c0b07291bfc9676db68443bcfa14b9c1d",
   "target": "wasm32-unknown-unknown",
-  "ms": 8336
+  "ms": 3763
 }

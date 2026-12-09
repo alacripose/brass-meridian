@@ -1,3 +1,4 @@
 {"seq":1,"at":"2026-11-19T08:25:00.000Z","ticket":"T-0001","claim":"Core tests cover placement, armor, waves, city, and saves.","ev":"artifacts/receipts/rust-test.json","ok":true}
 {"seq":2,"at":"2026-11-19T08:25:00.000Z","ticket":"T-0002","claim":"Client tests load the wasm and read the snapshot.","ev":"artifacts/receipts/test.json","ok":true}
 {"seq":3,"at":"2026-12-09T14:49:10.135Z","ticket":"P1-0004","claim":"Balance change re-baselines the brass expectations in tests/sim.test.ts","ev":"artifacts/receipts/test.json","ok":true}
+{"seq":4,"at":"2026-12-09T15:47:56.771Z","ticket":"P2-0002","claim":"terrain_at keeps map 2 and also reads the maze on the current face, so the community map test still holds","ev":"artifacts/receipts/test.json","ok":true}
