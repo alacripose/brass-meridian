@@ -6,6 +6,10 @@ This file is the resume point after a Freebuff pause. Update it before a long br
 
 Last update: 2026-12-09.
 
+The contract of record is now `contract/DESIGN-ANALYSIS-v9.md`, copied from `ala_civ_bots_prototype`. The clause map is `docs/CONTRACT.md`.
+
+A refused act names its reason in one quiet line under the wave bar. The rule is section 11.5 of the contract.
+
 The vertical slice and the 0.3 frontier cut are built and tagged. The 0.4 systems are built, and the named sub-seeds and 1:8 clock are live.
 
 The cube-sphere, four seasons, seam walking, chunks and the LOD ladder are live.

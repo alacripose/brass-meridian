@@ -56,6 +56,7 @@ export class Hud {
   private snap: Snapshot | null = null;
   private toastTimer = 0;
   private shortTimer = 0;
+  private noteTimer = 0;
   private resetArmed = false;
   private resetTimer = 0;
 
@@ -117,6 +118,8 @@ export class Hud {
           <span>${COPY.sendNow}</span><small data-k="bonus">+0</small>
         </button>
       </div>
+
+      <p class="reason" data-k="reason" aria-live="polite"></p>
 
       <div class="placement" data-contour="card" hidden>
         <span data-k="placementText"></span>
@@ -189,6 +192,20 @@ export class Hud {
 
   // A refused act names no fault. The resource that is short goes dark instead,
   // so the player reads the cause from the counter, not from a sentence.
+  // The contract says a stopped system must expose the reason. This line is
+  // quiet and it sits under the wave bar, so it never covers the field.
+  note(reason: string): void {
+    const el = this.root.querySelector<HTMLElement>("[data-k=reason]");
+    if (!el) return;
+    el.textContent = reason;
+    el.classList.add("show");
+    window.clearTimeout(this.noteTimer);
+    this.noteTimer = window.setTimeout(() => {
+      el.textContent = "";
+      el.classList.remove("show");
+    }, 4000);
+  }
+
   markShort(which: "brass" | "ingots"): void {
     const el = this.root.querySelector<HTMLElement>(`.stat.${which === "brass" ? "brass" : "ingot"}`);
     if (!el) return;

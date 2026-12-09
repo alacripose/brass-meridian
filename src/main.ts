@@ -52,10 +52,32 @@ function cancelBuild() {
   hud.hidePlacement();
 }
 
+// A refused act keeps the short counter dark and names the reason in one line.
+function refuse(reason: string, short?: "brass" | "ingots") {
+  if (short) hud.markShort(short);
+  hud.note(reason);
+}
+
+const PLACE_REASON: Record<number, string> = {
+  [PLACE.brass]: COPY.reasonBrass,
+  [PLACE.occupied]: COPY.reasonTaken,
+  [PLACE.terrain]: COPY.reasonRubble,
+  [PLACE.reserved]: COPY.reasonReserved,
+  [PLACE.sealed]: COPY.reasonSealed,
+  [PLACE.budget]: COPY.reasonBudget,
+  [PLACE.limit]: COPY.reasonLimit,
+};
+
+function refusePlace(code: number) {
+  const reason = PLACE_REASON[code];
+  if (!reason) return;
+  refuse(reason, code === PLACE.brass ? "brass" : undefined);
+}
+
 function startBuild(kind: number) {
   const cost = sim.towerCost(kind);
   if (sim.snapshot().brass < cost) {
-    hud.markShort("brass");
+    refuse(COPY.reasonBrass, "brass");
     return;
   }
   state.buildKind = kind;
@@ -81,11 +103,10 @@ function attemptPlace(cell: Cell) {
     audio.build();
     hud.showToast(`${TOWERS[kind].name}: ${COPY.built.toLowerCase()}.`, "good");
     if (sim.snapshot().brass < sim.towerCost(kind)) cancelBuild();
-  } else if (code === PLACE.brass) {
-    hud.markShort("brass");
+  } else {
+    refusePlace(code);
   }
-  // Every other refusal is already on the field: a taken plot holds a tower,
-  // rubble is visible, and a sealed or long detour turns the plot red under the tap.
+  // The plot also turns red under the tap, so the field shows where it failed.
   refreshHover();
 }
 
@@ -130,8 +151,8 @@ function onTile(id: string) {
   if (kind === "city") {
     const code = sim.buildCity(index);
     if (code === 0) audio.upgrade();
-    else if (code === -3) hud.markShort("brass");
-    else if (code === -4) hud.markShort("ingots");
+    else if (code === -3) refuse(COPY.reasonBrass, "brass");
+    else if (code === -4) refuse(COPY.reasonIngots, "ingots");
     return;
   }
   if (kind === "marsh") {
@@ -139,7 +160,7 @@ function onTile(id: string) {
     if (code >= 0) {
       if (index === 2) hud.showToast(`${COPY.marshPay} +${code}`, "good");
     } else if (code === -4) {
-      hud.markShort("brass");
+      refuse(COPY.reasonBrass, "brass");
     }
     return;
   }
@@ -152,7 +173,9 @@ function onTile(id: string) {
       sim.autoToggle(1);
       return;
     }
-    sim.convoy();
+    const code = sim.convoy();
+    if (code === -2) refuse(COPY.reasonEmpty);
+    else if (code === -3) refuse(COPY.reasonConvoy);
     return;
   }
   if (kind === "track") {
@@ -164,7 +187,7 @@ function onTile(id: string) {
       hud.hidePlacement();
       hud.closeSheet();
       refreshHover();
-    } else if (code === -4) hud.markShort("brass");
+    } else if (code === -4) refuse(COPY.reasonBrass, "brass");
     // A live wave leaves the posts dark, and a district with no track has no post.
   }
 }
@@ -202,7 +225,7 @@ function buildHud(hasSaved: boolean) {
         hud.showToast(COPY.upgraded, "good");
         hud.setSelected(state.selected);
       } else if (code === -3) {
-        hud.markShort("brass");
+        refuse(COPY.reasonBrass, "brass");
       }
     },
     onSell: () => {
@@ -221,7 +244,7 @@ function buildHud(hasSaved: boolean) {
         audio.upgrade();
         hud.showToast(COPY.repaired, "good");
       } else if (code === -3) {
-        hud.markShort("brass");
+        refuse(COPY.reasonBrass, "brass");
       }
     },
     onCall: () => {

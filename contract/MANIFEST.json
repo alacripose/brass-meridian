@@ -1,0 +1,68 @@
+{
+  "schema": "brass-meridian.contract-manifest/1",
+  "at": "2026-12-09T08:30:00.000Z",
+  "why": "The contract of record is the design analysis and the files that read it. They live in a sibling project, so this repo holds a copy pinned by digest. A copy is used, not a path pin, because the sibling moves and brass-meridian must not drift from a moving file.",
+  "source": {
+    "project": "ala_civ_bots_prototype",
+    "root": "<home>/Documents/ala_civ_bots_prototype",
+    "revision": "7dacf0f",
+    "revision_at": "2026-12-09T00:39:07-07:00",
+    "note": "The source tree had one uncommitted file when the copy was taken: .github/workflows/ci.yml. It is not one of the files copied here."
+  },
+  "contract_of_record": [
+    {
+      "copy": "contract/DESIGN-ANALYSIS-v9.md",
+      "source": "docs/persistent_city_builder_tower_defense_design_analysis_v9.md",
+      "sha256": "d07a91041218529f88470a507900c7dbae6cedeb6bf89a0644b419ca96f6bc2d",
+      "lines": 5101,
+      "governs": "The whole contract: sections 1 to 49 and Addendum A. Every clause checked in docs/CONTRACT.md comes from a section of this file."
+    },
+    {
+      "copy": "contract/GAMEPLAY-DEGREES.md",
+      "source": "docs/GAMEPLAY_DEGREES.md",
+      "sha256": "e985639117afb27b08e21330d9bd4054b16a7fcc630055a81f1d0af3448604b4",
+      "sha256_of_copy": "4b971cdfbb67650cbce0c80193994c6ff17c16013775f93ef905bdccddc8eb76",
+      "redaction": "Two command lines named a drive path. The drive letter is replaced with <home> so the delivery scan passes. No other line changed.",
+      "lines": null,
+      "governs": "The Phase 0 to Phase 8 ladder as the document states it, and the rule that a later version must not drop or rename a phase."
+    },
+    {
+      "copy": "contract/V9-FINDINGS.md",
+      "source": "docs/V9_FINDINGS.md",
+      "sha256": "aff93890ac5b480269b95a25dc5fa6168cb0e84a224ce3c3ea40b5bee183ff69",
+      "lines": null,
+      "governs": "What v9 states against what the project decided. It keeps project doctrine from being cited as v9 authority."
+    },
+    {
+      "copy": "contract/adr/0001-nested-lifetimes-and-idempotent-commands.md",
+      "source": "docs/adr/0001-nested-lifetimes-and-idempotent-commands.md",
+      "sha256": "14cd86b3e6346a4359372a98913a08891a2cbccc1d7a6598a03c92e3b9abb4e2",
+      "lines": null,
+      "governs": "The ruling that carries section A7 and section A6.4: four nested lifetimes, and commands that carry a revision and an idempotency key."
+    }
+  ],
+  "superseded_lineage": [
+    { "source": "docs/persistent_city_builder_tower_defense_design_analysis.md", "sha256": "6893e7a588d86ad11c6bf7bb7f88b08076b0390caaec8548225ca9b1578cf8a6" },
+    { "source": "docs/persistent_city_builder_tower_defense_design_analysis_v2.md", "sha256": "7f619424cf360b247c6231b76841cad72f21275367ca127a68d0ad927c50b2df" },
+    { "source": "docs/persistent_city_builder_tower_defense_design_analysis_v4.md", "sha256": "a19a1b36db9350b914b8cd52028e443837b8d7f3a7695a2487495ca1791ee05d" },
+    { "source": "docs/persistent_city_builder_tower_defense_design_analysis_v5.md", "sha256": "88b469fe380f57c0259bcb1d6584849eb9a1dc0d607764970a6a8db9b6da5669" }
+  ],
+  "not_copied": [
+    {
+      "source": "docs/LAYER_TABLE.md",
+      "reason": "It governs the Minecraft mod and the secure shell streamer, not the game."
+    },
+    {
+      "source": "docs/PHASE0_CONTRACTS.md",
+      "reason": "It governs the Minecraft bot slice: verbs, block stimuli and chest bounds."
+    },
+    {
+      "source": "docs/correction.md",
+      "reason": "It corrects the self-test harness of the bot project."
+    },
+    {
+      "source": "docs/minecraft_*.md",
+      "reason": "The Minecraft addenda govern the bot client, not this game."
+    }
+  ]
+}
