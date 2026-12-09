@@ -1,8 +1,8 @@
 {
   "ok": true,
   "kind": "headless-probe",
-  "at": "2026-12-09T10:49:04.550Z",
-  "sha256": "8c2403563ebd297733641498d36f4f14e107a9dba23939601f51e4852b7cd117",
+  "at": "2026-12-09T14:54:57.998Z",
+  "sha256": "e57f743677d4e852d4158201d0182e7cadf28de4cc0e4ca0bef1047616e6f809",
   "checks": [
     {
       "name": "snapshot length",
@@ -87,12 +87,12 @@
     {
       "name": "brass paid",
       "ok": true,
-      "detail": "115"
+      "detail": "205"
     },
     {
       "name": "a wall refuses at least one cell",
       "ok": true,
-      "detail": "11"
+      "detail": "9"
     },
     {
       "name": "a route survives every accepted wall",
@@ -242,7 +242,7 @@
     {
       "name": "contract paid the fee",
       "ok": true,
-      "detail": "120"
+      "detail": "210"
     },
     {
       "name": "second contract refuses",
@@ -282,7 +282,7 @@
     {
       "name": "reed harvest credits brass",
       "ok": true,
-      "detail": "155.55999755859375"
+      "detail": "245.55999755859375"
     },
     {
       "name": "line starts off",
@@ -620,5 +620,5 @@
       "detail": "1"
     }
   ],
-  "bytes": 91918
+  "bytes": 92271
 }

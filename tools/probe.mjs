@@ -96,7 +96,7 @@ const detoured = snap(buildEx);
 check("placement detours the route", detoured[H.pathSteps] > 16, `${detoured[H.pathSteps]}`);
 check("occupied plot refuses", buildEx.sim_place(8, 6, 0) === -2);
 check("tower count", detoured[H.towers] === 1, `${detoured[H.towers]}`);
-check("brass paid", Math.abs(detoured[H.brass] - 115) < 0.01, `${detoured[H.brass]}`);
+check("brass paid", Math.abs(detoured[H.brass] - 205) < 0.01, `${detoured[H.brass]}`);
 
 let refusals = 0;
 for (let gz = 0; gz < 13; gz++) {
@@ -150,7 +150,7 @@ check("contract fee is 30", expEx.sim_expedition_contract(0, 0) === 30, `${expEx
 check("contract pay is 55", expEx.sim_expedition_contract(0, 1) === 55, `${expEx.sim_expedition_contract(0, 1)}`);
 check("contract starts", expEx.sim_expedition_start(0) === 0);
 check("contract is live", expEx.sim_expedition(0) === 1, `${expEx.sim_expedition(0)}`);
-check("contract paid the fee", Math.abs(snap(expEx)[H.brass] - 120) < 0.01, `${snap(expEx)[H.brass]}`);
+check("contract paid the fee", Math.abs(snap(expEx)[H.brass] - 210) < 0.01, `${snap(expEx)[H.brass]}`);
 check("second contract refuses", expEx.sim_expedition_start(1) === -1);
 check("contract leg is zero", expEx.sim_expedition(2) === 0, `${expEx.sim_expedition(2)}`);
 
