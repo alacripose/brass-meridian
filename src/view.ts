@@ -28,8 +28,14 @@ export type Tile = {
   pips: THREE.Mesh[];
 };
 
-// See `src/view.ts` buildFarChunk: a declared exaggeration for the far rungs.
-const FAR_LIFT = 2.2;
+// The far world's own heights, measured by `tools/far-spread.mjs`: both rings hold
+// 16 m to 32 m. A cell is drawn at its own height with no exaggeration, so the
+// datum is the measured floor and the roof is the measured top.
+const FAR_DATUM = 16;
+const FAR_ROOF = 32;
+// Every cell's face runs down to this plane, so a step above its neighbour shows a
+// wall instead of a gap. It is below every cell, and below the board.
+const FAR_FLOOR = -14;
 
 const COL = {
   floor: 0x142326,
@@ -421,19 +427,14 @@ export class Battlefield {
     const position: number[] = [];
     const color: number[] = [];
     const edges: number[] = [];
-    const tints: Array<[number, number, number]> = [
-      [0.17, 0.25, 0.2],
-      [0.24, 0.24, 0.16],
-      [0.13, 0.16, 0.22],
-    ];
+    // A level ramp, not noise: the low ground is cold and dark, the high ground is
+    // warm and light, so a reader counts the steps by their tone as well as by size.
+    const LOW: [number, number, number] = [0.05, 0.08, 0.09];
+    const HIGH: [number, number, number] = [0.44, 0.38, 0.27];
     // Distance keeps its colour: the fog would wash the far rungs to one pale sheet.
     const fogged = false;
     // `?fardebug` paints the far field magenta, so a frame says which pixels it owns.
     const debugTint = typeof location !== "undefined" && location.search.includes("fardebug");
-    // Height on the field is what the eye reads as a step: the family's own
-    // census height lifts a cell's colour, cell by cell.
-    const lift = (y: number) => Math.min(0.18, Math.max(0, (y - drop) / 60));
-    const base = tints[Math.max(0, Math.min(2, tier - 5))];
     const step = SUBVOXEL_M;
     // The far field's own column starts at its chunk floor; the drop puts the
     // lowest measured ground on the line the play field stands on, so the relief
@@ -441,26 +442,29 @@ export class Battlefield {
     const ox = cx * 32;
     const oz = cz * 32;
     if (this.farDrop === null) {
-      // One datum for every rung: the family world's flat sea, measured at 8 m by
-      // `tools/far-spread.mjs`. A per-chunk datum would make the rungs float.
-      this.farDrop = 8;
+      // One datum for every rung, and no exaggeration: the outer rings' own lowest
+      // surface, 16 m, sits on the board's plane. `tools/far-spread.mjs` measures
+      // both rings' range as 16..32 m, so a cell is drawn at the height the family
+      // mesher reports for it.
+      this.farDrop = FAR_DATUM;
       this.canvas.dataset.drop = this.farDrop.toFixed(2);
     }
     const drop = this.farDrop;
-    // **Declared vertical exaggeration, caller only.** The family world's own steps
-    // are about 1 m a cell (`tools/far-spread.mjs`: 16 heights over 16 m in one
-    // ring). At this camera that is a few pixels, so heights are multiplied by
-    // `FAR_LIFT` for the picture. The mesher's numbers are not changed.
-    const liftY = (y: number) => drop + (y - drop) * FAR_LIFT;
-    const push = (x: number, y: number, z: number) => {
-      position.push(x, liftY(y), z);
+    const push = (x: number, y: number, z: number, tint: number) => {
+      position.push(x, y - drop, z);
       if (debugTint) {
         color.push(1, 0, 1);
         return;
       }
-      const k = lift(y);
-      color.push(base[0] + k, base[1] + k, base[2] + k);
+      color.push(LOW[0] + (HIGH[0] - LOW[0]) * tint, LOW[1] + (HIGH[1] - LOW[1]) * tint, LOW[2] + (HIGH[2] - LOW[2]) * tint);
     };
+    // A cell's own height as a tone across the measured range: 16 m is the floor of
+    // the far world, 32 m its roof (`tools/far-spread.mjs`).
+    // Eight bands across the measured 16..32 m range, so a 2 m step is one tone
+    // apart and a reader counts levels at desktop size. The band comes from the
+    // cell's own height; nothing is randomised.
+    const tone = (y: number) => Math.round(Math.max(0, Math.min(1, (y - FAR_DATUM) / (FAR_ROOF - FAR_DATUM))) * 8) / 8;
+    const skirtTone = (t: number) => t * 0.55;
     for (let i = 0; i < count; i++) {
       const o = i * QUAD_FLOATS;
       const face = quads[o];
@@ -474,21 +478,38 @@ export class Battlefield {
       // drawn here because this camera never looks up at them.
       if (face === 3) {
         const y = slice;
-        push(ox + u, y, oz + v);
-        push(ox + u + w, y, oz + v);
-        push(ox + u + w, y, oz + v + h);
-        push(ox + u, y, oz + v);
-        push(ox + u + w, y, oz + v + h);
-        push(ox + u, y, oz + v + h);
-        // The cell's own edge, at its own height: the step a reader sees when
-        // one cell stands above its neighbour.
-        const ey = liftY(y) + 0.02;
-        const ex0 = ox + u;
-        const ex1 = ox + u + w;
-        const ez0 = oz + v;
-        const ez1 = oz + v + h;
-        edges.push(ex0, ey, ez0, ex1, ey, ez0, ex1, ey, ez0, ex1, ey, ez1);
-        edges.push(ex1, ey, ez1, ex0, ey, ez1, ex0, ey, ez1, ex0, ey, ez0);
+        const t = tone(y);
+        const x0 = ox + u;
+        const x1 = ox + u + w;
+        const z0 = oz + v;
+        const z1 = oz + v + h;
+        push(x0, y, z0, t);
+        push(x1, y, z0, t);
+        push(x1, y, z1, t);
+        push(x0, y, z0, t);
+        push(x1, y, z1, t);
+        push(x0, y, z1, t);
+        // The face from this cell's top down to the field's floor: that is the step a
+        // reader sees, and its darker tone is the same level, shaded.
+        const fy = FAR_FLOOR;
+        const st = skirtTone(t);
+        for (const [ax, az, bx, bz] of [
+          [x0, z0, x1, z0],
+          [x1, z0, x1, z1],
+          [x1, z1, x0, z1],
+          [x0, z1, x0, z0],
+        ]) {
+          push(ax, y, az, st);
+          push(bx, y, bz, st);
+          push(bx, fy, bz, st);
+          push(ax, y, az, st);
+          push(bx, fy, bz, st);
+          push(ax, fy, az, st);
+        }
+        // The cell's own edge, at its own height.
+        const ey = y - drop + 0.02;
+        edges.push(x0, ey, z0, x1, ey, z0, x1, ey, z0, x1, ey, z1);
+        edges.push(x1, ey, z1, x0, ey, z1, x0, ey, z1, x0, ey, z0);
         continue;
       }
     }
@@ -520,23 +541,8 @@ export class Battlefield {
       const d = sphere.center.distanceTo(this.camera.position) - sphere.radius;
       this.canvas.dataset.farNear = String(Math.round(d));
     }
-    // The rung's own edge, in the tier's colour, so a player can see where one
-    // rung meets the next across the horizon.
-    const edgeTints = [0x53d6c7, 0xd9a85f, 0x6e5b80];
-    const edge = new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(ox, 0.06, oz),
-        new THREE.Vector3(ox + 32, 0.06, oz),
-        new THREE.Vector3(ox + 32, 0.06, oz),
-        new THREE.Vector3(ox + 32, 0.06, oz + 32),
-        new THREE.Vector3(ox + 32, 0.06, oz + 32),
-        new THREE.Vector3(ox, 0.06, oz + 32),
-        new THREE.Vector3(ox, 0.06, oz + 32),
-        new THREE.Vector3(ox, 0.06, oz),
-      ]),
-      new THREE.LineBasicMaterial({ color: edgeTints[Math.max(0, Math.min(2, tier - 5))], transparent: true, opacity: 0.5 }),
-    );
-    this.chunkGroup.add(edge);
+    // No ground-level square is drawn for a chunk: at y near zero it lay across the
+    // play area and read as a hard rectangle seam.
   }
 
   private markHere(qx: number, qz: number) {
