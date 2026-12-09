@@ -1,7 +1,7 @@
 {
-  "ok": true,
-  "at": "2026-12-09T10:52:13.458Z",
-  "passed": 48,
+  "ok": false,
+  "at": "2026-12-09T13:52:25.633Z",
+  "passed": 47,
   "total": 48,
   "percent": 5.4,
   "checks": [
@@ -17,8 +17,8 @@
     },
     {
       "name": "two-second prose",
-      "ok": true,
-      "detail": ""
+      "ok": false,
+      "detail": "docs/CONTRACT.md:paragraph:4 sentences"
     },
     {
       "name": "ledger schema and evidence",
@@ -28,7 +28,7 @@
     {
       "name": "ledger has rows",
       "ok": true,
-      "detail": "230 rows"
+      "detail": "231 rows"
     },
     {
       "name": "ledger failures",
