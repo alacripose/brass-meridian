@@ -68,7 +68,9 @@ So the census, the tier ladder and the coarse mesh are the Rust files. `crates/v
 A machine without the family checkout skips the build and keeps the committed module. CI has no family tree, so it uses the module in the repository.
 
 **State of the field, 2026-12-09.** The far field draws the heights the family
-mesher reports. It uses eight tone bands from 8 m to 32 m. The step face does not
+mesher reports. It uses eight tone bands from 8 m to 32 m.
+
+The step face does not
 read as a wall at 1280 wide. The field reads by tone, not by wall.
 
 No frame measures the smallest step that shows at any zoom. A 6 m median neighbour step

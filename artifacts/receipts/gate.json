@@ -1,7 +1,7 @@
 {
-  "ok": false,
-  "at": "2026-12-09T13:52:25.633Z",
-  "passed": 47,
+  "ok": true,
+  "at": "2026-12-09T13:57:50.837Z",
+  "passed": 48,
   "total": 48,
   "percent": 5.4,
   "checks": [
@@ -17,8 +17,8 @@
     },
     {
       "name": "two-second prose",
-      "ok": false,
-      "detail": "docs/CONTRACT.md:paragraph:4 sentences"
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "ledger schema and evidence",
