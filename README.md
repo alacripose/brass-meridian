@@ -68,7 +68,7 @@ Tap **Build**, choose a tower, then tap a plot. Tap a tower to upgrade or sell.
 6. Pay a track hop between waves. All three builds stay.
 7. Move to the raid district for a clear bonus.
 8. Launch a contract from the Map sheet between waves.
-9. Work the marsh or the shell line from the City sheet.
+9. Tap a marsh or line tile to build the work in the world.
 10. Import a survey map, or restore the authored Ashfall field.
 
 ### Towers
@@ -107,11 +107,11 @@ The wasm step needs a Rust toolchain with `wasm32-unknown-unknown`.
 
 | Check | Evidence |
 | --- | --- |
-| 30 client tests | `artifacts/receipts/test.json` |
-| 28 core tests | `artifacts/receipts/rust-test.json` |
-| 99 headless probes | `artifacts/receipts/probe.json` |
+| 36 client tests | `artifacts/receipts/test.json` |
+| 40 core tests | `artifacts/receipts/rust-test.json` |
+| 123 headless probes | `artifacts/receipts/probe.json` |
 | Production build | `artifacts/receipts/build.json` |
-| Repository gate | `artifacts/receipts/gate.json` |
+| Repository gate, 48 checks | `artifacts/receipts/gate.json` |
 | 6.0 interview | `docs/QUESTIONS-6.0.md` |
 
 The probe covers route legality, contracts, the marsh, the shell line, survey maps, deterministic bytes, and save recovery.

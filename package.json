@@ -23,7 +23,8 @@
     "status": "node tools/status.mjs",
     "probe": "node tools/probe.mjs",
     "ledger": "node tools/ledger.mjs verify",
-    "check": "npm run wasm && npm run test:rust && npm run test && npm run build && npm run probe && npm run scope && npm run status && npm run scan && npm run gate",
+    "check": "npm run secrets && npm run wasm && npm run test:rust && npm run test && npm run build && npm run probe && npm run scope && npm run status && npm run scan && npm run ledger && npm run gate",
+    "secrets": "python3 tools/secrets_gate.py --selftest && python3 tools/secrets_gate.py --check",
     "scope": "node tools/scope.mjs"
   },
   "devDependencies": {

@@ -1,8 +1,8 @@
 {
   "ok": true,
   "kind": "production-build",
-  "at": "2026-12-09T07:16:04.294Z",
-  "ms": 1070,
+  "at": "2026-12-09T07:46:38.971Z",
+  "ms": 38283,
   "files": [
     {
       "file": "dist/index.html",

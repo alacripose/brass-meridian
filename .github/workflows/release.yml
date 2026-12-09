@@ -20,6 +20,7 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - run: npm ci
+      - run: npm run secrets
       - run: npm run wasm
       - run: npm run test:rust
       - run: npm test
@@ -28,6 +29,7 @@ jobs:
       - run: npm run scope
       - run: npm run status
       - run: npm run scan
+      - run: npm run ledger
       - run: npm run gate
       - name: Tag matches package version
         run: |
