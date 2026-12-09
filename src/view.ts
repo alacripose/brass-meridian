@@ -112,6 +112,7 @@ export class Battlefield {
   private pinchDist = 0;
   private readonly chunkGroup = new THREE.Group();
   private farFloor: THREE.Mesh | null = null;
+  private readonly probeOn = typeof location !== "undefined" && location.search.includes("rayprobe");
   private hereMarker: THREE.Mesh | null = null;
   private farCore: FarCore | null = null;
   private farQueue: Array<{ cx: number; cz: number; tier: number }> = [];
@@ -325,6 +326,7 @@ export class Battlefield {
       geo,
       new THREE.MeshStandardMaterial({ color: COL.floor, roughness: 0.86, metalness: 0.22 }),
     );
+    slab.name = "plate";
     slab.position.y = -1.2;
     slab.receiveShadow = true;
     this.scene.add(slab);
@@ -443,6 +445,7 @@ export class Battlefield {
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.2;
+    floor.name = "far-floor";
     this.farFloor = floor;
     this.chunkGroup.add(floor);
   }
@@ -570,6 +573,7 @@ export class Battlefield {
         fog: fogged,
       }),
     );
+    mesh.name = "far-cell";
     this.chunkGroup.add(mesh);
     if (edges.length > 0) {
       const lineGeo = new THREE.BufferGeometry();
@@ -588,6 +592,24 @@ export class Battlefield {
     }
     // No ground-level square is drawn for a chunk: at y near zero it lay across the
     // play area and read as a hard rectangle seam.
+  }
+
+  // A ray down the view through two screen points, so a frame can say which object
+  // owns a pixel instead of a reader guessing from a picture.
+  private probeRays() {
+    if (!this.probeOn) return;
+    const ray = new THREE.Raycaster();
+    const w = this.canvas.clientWidth || 1280;
+    const h = this.canvas.clientHeight || 800;
+    const at = (px: number, py: number) => {
+      ray.setFromCamera(new THREE.Vector2((px / w) * 2 - 1, -(py / h) * 2 + 1), this.camera);
+      const hit = ray.intersectObjects(this.scene.children, true)[0];
+      if (!hit) return "none";
+      const name = hit.object.name || hit.object.type;
+      return `${name}@y${hit.point.y.toFixed(1)}`;
+    };
+    this.canvas.dataset.rayBand = at(w / 2, h * 0.62);
+    this.canvas.dataset.rayBoard = at(w / 2, h * 0.31);
   }
 
   private markHere(qx: number, qz: number) {
@@ -1888,6 +1910,7 @@ export class Battlefield {
 
     this.dust.rotation.y += dt * 0.006;
     this.renderer.render(this.scene, this.camera);
+    this.probeRays();
   }
 
   // Every tile shows its own state. No panel repeats it in words.
