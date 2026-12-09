@@ -57,19 +57,27 @@ A probe or a test must show the behaviour. A ledger row must name that evidence.
 
 ## The far field
 
-The far field comes from `shploingus-clean` at revision `88f33a3`. Three rules are taken from that tree.
+The far field is the family's own mesher, compiled to WebAssembly. There is no copy of it in this repository.
 
-- The rung law is in `docs/lod-ladder.md`. One doubling of the cell is one rung. A rung is full at four pixels and retires at one.
-- The census and merge rule is in `far_terrain.rs`. A run of cells with the same answer becomes one rectangle.
-- The fragment treatment is in `LOD-0001.wgsl`. The colour mixes 35 percent toward the rung colour. The geometry lifts by the rung index.
+`shploingus-clean` at `52ed003` holds the crate `crates/voxel-far-wasm`. That crate includes `crates/voxel-client/src/lod.rs` and `crates/voxel-client/src/far_terrain.rs` by path. Both files are unchanged from `88f33a3`.
 
-The Rust mesher cannot be lifted as it stands. It needs a voxel octree and a 32 cubed chunk. It also needs a WGSL pipeline and a WebGPU frame.
+So the census, the tier ladder and the coarse mesh are the Rust files. `crates/voxel-far-wasm` adds only a flat `f32` quad buffer and a `wasm32` build.
 
-This game runs three.js on WebGL. So the three rules are carried across, and `src/far.ts` builds the mesh in the game's own units.
+`tools/build-far-wasm.mjs` builds that crate and copies it to `public/far_core.wasm`. It pins both revisions. It also refuses to build when either source file moves from `88f33a3`.
 
-The old renderer drew one tile per chunk. The far field now draws every cell of the face. Cells with the same answer merge, and the cell edges show.
+A machine without the family checkout skips the build and keeps the committed module. CI has no family tree, so it uses the module in the repository.
 
-The canvas reports the count in `data-far` and the cell count in `data-cells`.
+## What crosses the boundary
+
+- The quad stream crosses. Each quad is seven floats: face, slice, `u`, `v`, extent `u`, extent `v` and material.
+- The thread does not cross. `FarTerrain` runs a worker on the desktop client. The browser asks for one chunk at a time and the caller schedules.
+- The light band does not cross. `horizon` measures light, not geometry, and this module draws geometry.
+
+The caller is `src/farWasm.ts`. It loads the module, calls one chunk and copies the quad buffer. `src/view.ts` turns those quads into triangles and adds the chunk.
+
+The caller draws the roofs only. This camera looks down, so the walls and undersides of the far cuboids are never seen.
+
+The canvas reports the chunk count in `data-far`, the chunks built in `data-chunks` and the rungs in `data-rungs`.
 
 ## The name
 

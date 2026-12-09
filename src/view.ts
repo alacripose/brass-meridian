@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CELL, GRID_H, GRID_W, type Snapshot } from "./sim";
-import { FULL_PX, farCellCount, farColour, farRuns, rungFor } from "./far";
+import { loadFarCore, QUAD_FLOATS, SUBVOXEL_M, type FarCore } from "./farWasm";
 
 export type Cell = { gx: number; gz: number };
 
@@ -88,7 +88,12 @@ export class Battlefield {
   private downAt = 0;
   private pinchDist = 0;
   private readonly chunkGroup = new THREE.Group();
-  private chunkSig = "";
+  private hereMarker: THREE.Mesh | null = null;
+  private farCore: FarCore | null = null;
+  private farQueue: Array<{ cx: number; cz: number; tier: number }> = [];
+  private farBuilt = new Set<string>();
+  private farSeed = 2468n;
+  private farPlanned = false;
   private scoreTex?: THREE.CanvasTexture;
   private scoreShown = -1;
   private readonly towerGroup = new THREE.Group();
@@ -338,118 +343,154 @@ export class Battlefield {
     this.scene.add(this.tileGroup);
   }
 
-  // The far field, in the family's own law. See `src/far.ts` for the source revision.
+  // The far field is the family's mesher, in WebAssembly. `far_terrain::coarse_mesh`
+  // hands back quads; this turns them into triangles and adds the chunk. There is
+  // no merge law here: the census, the rung and the coarse mesh are the Rust file.
   private applyChunks(snap: Snapshot) {
-    const sig = `${snap.world.face}:${snap.chunkEpoch}:${snap.chunks
-      .map((c) => `${c.face}.${c.qx}.${c.qz}.${c.lod}.${c.active ? 1 : 0}`)
-      .join("|")}`;
-    if (sig === this.chunkSig) return;
-    this.chunkSig = sig;
-    for (const child of [...this.chunkGroup.children]) {
-      this.chunkGroup.remove(child);
-      const mesh = child as THREE.Mesh;
-      mesh.geometry?.dispose();
-      const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
-      else mat?.dispose();
+    const here = snap.chunks.find(
+      (c) => c.face === snap.world.face && c.qx === Math.floor(snap.world.x / 8) && c.qz === Math.floor(snap.world.z / 8),
+    );
+    if (!this.farCore) {
+      loadFarCore()
+        .then((core) => {
+          this.farCore = core;
+          this.canvas.dataset.rung = String(core.cellsPerChunk(5));
+          if (!this.farPlanned) {
+            this.farPlanned = true;
+            this.planFarField();
+          }
+        })
+        .catch(() => {
+          this.canvas.dataset.far = "off";
+        });
+      if (here) this.markHere(here.qx, here.qz);
+      return;
     }
-    const quads = farRuns(snap.chunks, snap.world.face);
-    const rung = rungFor(FULL_PX);
-    const bases: Array<[number, number, number]> = [
-      [0.33, 0.84, 0.78],
-      [0.85, 0.66, 0.37],
-      [0.43, 0.36, 0.5],
+    // One chunk a frame: a far chunk is a generated voxel tree, so the field
+    // fills in as the player watches rather than freezing the first frame.
+    const next = this.farQueue.shift();
+    if (next) this.buildFarChunk(next.cx, next.cz, next.tier);
+    if (here) this.markHere(here.qx, here.qz);
+  }
+
+  // Rungs outward from the play area. Each rung is a ring of chunks, and the
+  // cell size is the ladder's own: 8 m, 16 m, 32 m.
+  private planFarField() {
+    const rungs: Array<{ tier: number; from: number; to: number }> = [
+      { tier: 5, from: 1, to: 2 },
+      { tier: 6, from: 3, to: 4 },
+      { tier: 7, from: 5, to: 6 },
     ];
+    const seen = new Set<string>();
+    for (const rung of rungs) {
+      for (let dz = -rung.to; dz <= rung.to; dz++) {
+        for (let dx = -rung.to; dx <= rung.to; dx++) {
+          const ring = Math.max(Math.abs(dx), Math.abs(dz));
+          if (ring < rung.from) continue;
+          // The play area is 32 m across, so it is these two chunks a side.
+          if (dx >= -1 && dx <= 0 && dz >= -1 && dz <= 0) continue;
+          const key = `${dx},${dz},${rung.tier}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          this.farQueue.push({ cx: dx, cz: dz, tier: rung.tier });
+        }
+      }
+    }
+    this.canvas.dataset.rungs = rungs.map((r) => r.tier).join(",");
+    this.canvas.dataset.far = String(this.farQueue.length);
+  }
+
+  private buildFarChunk(cx: number, cz: number, tier: number) {
+    const core = this.farCore;
+    if (!core) return;
+    const key = `${cx},${cz},${tier}`;
+    if (this.farBuilt.has(key)) return;
+    this.farBuilt.add(key);
+    const { quads, count } = core.chunk(this.farSeed, cx, 0, cz, tier);
+    this.canvas.dataset.chunks = String(this.farBuilt.size);
+    if (count === 0) return;
     const position: number[] = [];
     const color: number[] = [];
-    for (const quad of quads) {
-      const lod = Math.min(2, Math.max(0, Math.round(quad.lod)));
-      const base = bases[lod];
-      const shade = 0.55 + Math.min(0.45, Math.max(0, (quad.h + 3) / 16));
-      const lit: [number, number, number] = [base[0] * shade, base[1] * shade, base[2] * shade];
-      const rgb = farColour(lit, quad.rung);
-      const y = 0.235;
-      const inset = 0.3;
-      const x0 = quad.x - quad.w / 2 + inset;
-      const x1 = quad.x + quad.w / 2 - inset;
-      const z0 = quad.z - quad.d / 2 + inset;
-      const z1 = quad.z + quad.d / 2 - inset;
-      // The far field is the world beyond the field. The field itself stays clear.
-      const fx0 = -8.5;
-      const fx1 = 8.5;
-      const fz0 = -6.5;
-      const fz1 = 6.5;
-      const bands: Array<[number, number, number, number]> = [];
-      if (z0 < fz0) bands.push([x0, z0, x1, Math.min(z1, fz0)]);
-      if (z1 > fz1) bands.push([x0, Math.max(z0, fz1), x1, z1]);
-      const mz0 = Math.max(z0, fz0);
-      const mz1 = Math.min(z1, fz1);
-      if (mz1 > mz0) {
-        if (x0 < fx0) bands.push([x0, mz0, Math.min(x1, fx0), mz1]);
-        if (x1 > fx1) bands.push([Math.max(x0, fx1), mz0, x1, mz1]);
-      }
-      for (const [bx0, bz0, bx1, bz1] of bands) {
-        if (bx1 - bx0 < 0.05 || bz1 - bz0 < 0.05) continue;
-        const corners: Array<[number, number]> = [
-          [bx0, bz0],
-          [bx1, bz0],
-          [bx1, bz1],
-          [bx0, bz0],
-          [bx1, bz1],
-          [bx0, bz1],
-        ];
-        for (const [x, z] of corners) {
-          position.push(x, y, z);
-          color.push(rgb[0], rgb[1], rgb[2]);
-        }
+    const tints: Array<[number, number, number]> = [
+      [0.07, 0.13, 0.13],
+      [0.09, 0.12, 0.14],
+      [0.11, 0.1, 0.14],
+    ];
+    const base = tints[Math.max(0, Math.min(2, tier - 5))];
+    const step = SUBVOXEL_M;
+    // The far field's own column starts at its chunk floor; the drop puts the
+    // measured ground on the line the play field stands on.
+    const ox = cx * 32;
+    const oz = cz * 32;
+    const drop = 13.8;
+    const push = (x: number, y: number, z: number) => {
+      position.push(x, y - drop, z);
+      color.push(base[0], base[1], base[2]);
+    };
+    for (let i = 0; i < count; i++) {
+      const o = i * QUAD_FLOATS;
+      const face = quads[o];
+      const slice = quads[o + 1] * step;
+      const u = quads[o + 2] * step;
+      const v = quads[o + 3] * step;
+      const w = quads[o + 4] * step;
+      const h = quads[o + 5] * step;
+      // The far field is read from above, so its roofs are what a player sees.
+      // The walls and the undersides are the family's own quads; they are not
+      // drawn here because this camera never looks up at them.
+      if (face === 3) {
+        const y = slice;
+        push(ox + u, y, oz + v);
+        push(ox + u + w, y, oz + v);
+        push(ox + u + w, y, oz + v + h);
+        push(ox + u, y, oz + v);
+        push(ox + u + w, y, oz + v + h);
+        push(ox + u, y, oz + v + h);
+        continue;
       }
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+    geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(
       geometry,
-      new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
+      new THREE.MeshBasicMaterial({
+        vertexColors: true,
+        side: THREE.DoubleSide,
+      }),
     );
     this.chunkGroup.add(mesh);
-    // The cell edges, so the world reads as cells at distance and not as one slab.
-    const edge: number[] = [];
-    const cells = new Set<string>();
-    for (const chunk of snap.chunks) {
-      if (chunk.face !== snap.world.face || !chunk.active) continue;
-      cells.add(`${chunk.qx},${chunk.qz}`);
-    }
-    for (const key of cells) {
-      const [qx, qz] = key.split(",").map(Number);
-      const x = qx * 8 - 16;
-      const z = qz * 8 - 16;
-      edge.push(x, 0.24, z, x + 8, 0.24, z, x + 8, 0.24, z, x + 8, 0.24, z + 8);
-      edge.push(x + 8, 0.24, z + 8, x, 0.24, z + 8, x, 0.24, z + 8, x, 0.24, z);
-    }
-    const edgeGeo = new THREE.BufferGeometry();
-    edgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(edge, 3));
-    this.chunkGroup.add(
-      new THREE.LineSegments(
-        edgeGeo,
-        new THREE.LineBasicMaterial({ color: 0xd9a85f, transparent: true, opacity: 0.28 }),
-      ),
+    // The rung's own edge, in the tier's colour, so a player can see where one
+    // rung meets the next across the horizon.
+    const edgeTints = [0x53d6c7, 0xd9a85f, 0x6e5b80];
+    const edge = new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(ox, 0.06, oz),
+        new THREE.Vector3(ox + 32, 0.06, oz),
+        new THREE.Vector3(ox + 32, 0.06, oz),
+        new THREE.Vector3(ox + 32, 0.06, oz + 32),
+        new THREE.Vector3(ox + 32, 0.06, oz + 32),
+        new THREE.Vector3(ox, 0.06, oz + 32),
+        new THREE.Vector3(ox, 0.06, oz + 32),
+        new THREE.Vector3(ox, 0.06, oz),
+      ]),
+      new THREE.LineBasicMaterial({ color: edgeTints[Math.max(0, Math.min(2, tier - 5))], transparent: true, opacity: 0.5 }),
     );
-    this.canvas.dataset.far = String(farCellCount(quads));
-    this.canvas.dataset.cells = String(cells.size);
-    this.canvas.dataset.rung = String(rung);
-    const here = snap.chunks.find(
-      (c) => c.face === snap.world.face && c.qx === Math.floor(snap.world.x / 8) && c.qz === Math.floor(snap.world.z / 8),
+    this.chunkGroup.add(edge);
+  }
+
+  private markHere(qx: number, qz: number) {
+    if (this.hereMarker) this.chunkGroup.remove(this.hereMarker);
+    const marker = new THREE.Mesh(
+      new THREE.RingGeometry(1.4, 1.7, 4),
+      new THREE.MeshBasicMaterial({ color: 0xf4cd87, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
     );
-    if (here) {
-      const marker = new THREE.Mesh(
-        new THREE.RingGeometry(1.4, 1.7, 4),
-        new THREE.MeshBasicMaterial({ color: 0xf4cd87, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
-      );
-      marker.rotation.x = -Math.PI / 2;
-      marker.rotation.z = Math.PI / 4;
-      marker.position.set(here.qx * 8 + 4 - 16, 0.26, here.qz * 8 + 4 - 16);
-      this.chunkGroup.add(marker);
-    }
+    marker.rotation.x = -Math.PI / 2;
+    marker.rotation.z = Math.PI / 4;
+    marker.position.set(qx * 8 + 4 - 16, 0.26, qz * 8 + 4 - 16);
+    this.hereMarker = marker;
+    this.chunkGroup.add(marker);
   }
 
   private buildRubble(map: number, cells: Array<[number, number]>) {
