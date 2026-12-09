@@ -28,11 +28,16 @@ export type Tile = {
   pips: THREE.Mesh[];
 };
 
-// The far world's own heights, measured by `tools/far-spread.mjs`: both rings hold
-// 16 m to 32 m. A cell is drawn at its own height with no exaggeration, so the
-// datum is the measured floor and the roof is the measured top.
-const FAR_DATUM = 16;
+// The far world's own heights, measured by `tools/far-spread.mjs` and
+// `node tools/far-cells.mjs`: the field runs from 8 m at the play area's edge to
+// 32 m at the highest cell. A cell is drawn at its own height; the datum is the
+// measured lowest ground, so the near ring stands on the board's own plane.
+const FAR_DATUM = 8;
 const FAR_ROOF = 32;
+// Declared vertical exaggeration, caller only, and reported as `data-lift`. The
+// family's own steps are one metre at an eight-metre cell, which is a few pixels
+// at this camera; the mesher's numbers are not changed.
+const FAR_LIFT = 1.6;
 // Every cell's face runs down to this plane, so a step above its neighbour shows a
 // wall instead of a gap. It is below every cell, and below the board.
 const FAR_FLOOR = -14;
@@ -97,6 +102,7 @@ export class Battlefield {
   private downAt = 0;
   private pinchDist = 0;
   private readonly chunkGroup = new THREE.Group();
+  private farFloor: THREE.Mesh | null = null;
   private hereMarker: THREE.Mesh | null = null;
   private farCore: FarCore | null = null;
   private farQueue: Array<{ cx: number; cz: number; tier: number }> = [];
@@ -413,6 +419,23 @@ export class Battlefield {
     }
     this.canvas.dataset.rungs = rungs.map((r) => r.tier).join(",");
     this.canvas.dataset.far = String(this.farQueue.length);
+    this.canvas.dataset.lift = FAR_LIFT.toFixed(2);
+    this.buildFarFloor();
+  }
+
+  // The play-area chunks are skipped by the far field, which left a black hole
+  // around the board. This floor closes it at the board's own level, just under
+  // the plate, in the field's own palette.
+  private buildFarFloor() {
+    if (this.farFloor) return;
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(64, 64),
+      new THREE.MeshBasicMaterial({ color: 0x1b2422 }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.4;
+    this.farFloor = floor;
+    this.chunkGroup.add(floor);
   }
 
   private buildFarChunk(cx: number, cz: number, tier: number) {
@@ -429,8 +452,9 @@ export class Battlefield {
     const edges: number[] = [];
     // A level ramp, not noise: the low ground is cold and dark, the high ground is
     // warm and light, so a reader counts the steps by their tone as well as by size.
-    const LOW: [number, number, number] = [0.05, 0.08, 0.09];
-    const HIGH: [number, number, number] = [0.44, 0.38, 0.27];
+    // One narrow ramp, one hue family: neighbours differ a little, never a lot.
+    const LOW: [number, number, number] = [0.1, 0.11, 0.1];
+    const HIGH: [number, number, number] = [0.3, 0.29, 0.23];
     // Distance keeps its colour: the fog would wash the far rungs to one pale sheet.
     const fogged = false;
     // `?fardebug` paints the far field magenta, so a frame says which pixels it owns.
@@ -451,7 +475,7 @@ export class Battlefield {
     }
     const drop = this.farDrop;
     const push = (x: number, y: number, z: number, tint: number) => {
-      position.push(x, y - drop, z);
+      position.push(x, drop + (y - drop) * FAR_LIFT, z);
       if (debugTint) {
         color.push(1, 0, 1);
         return;
@@ -464,7 +488,8 @@ export class Battlefield {
     // apart and a reader counts levels at desktop size. The band comes from the
     // cell's own height; nothing is randomised.
     const tone = (y: number) => Math.round(Math.max(0, Math.min(1, (y - FAR_DATUM) / (FAR_ROOF - FAR_DATUM))) * 8) / 8;
-    const skirtTone = (t: number) => t * 0.55;
+    // The face of a step is clearly darker than its top, so the height is visible.
+    const skirtTone = (t: number) => t * 0.45;
     for (let i = 0; i < count; i++) {
       const o = i * QUAD_FLOATS;
       const face = quads[o];
@@ -491,7 +516,7 @@ export class Battlefield {
         push(x0, y, z1, t);
         // The face from this cell's top down to the field's floor: that is the step a
         // reader sees, and its darker tone is the same level, shaded.
-        const fy = FAR_FLOOR;
+        const fy = drop + (FAR_FLOOR - drop) * FAR_LIFT;
         const st = skirtTone(t);
         for (const [ax, az, bx, bz] of [
           [x0, z0, x1, z0],
@@ -507,7 +532,7 @@ export class Battlefield {
           push(ax, fy, az, st);
         }
         // The cell's own edge, at its own height.
-        const ey = y - drop + 0.02;
+        const ey = drop + (y - drop) * FAR_LIFT + 0.02;
         edges.push(x0, ey, z0, x1, ey, z0, x1, ey, z0, x1, ey, z1);
         edges.push(x1, ey, z1, x0, ey, z1, x0, ey, z1, x0, ey, z0);
         continue;
