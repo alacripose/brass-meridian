@@ -124,7 +124,7 @@ export class Hud {
           <b data-k="core">20</b>
         </div>
         <div class="top-actions">
-          <button type="button" class="icon" data-act="sound" aria-label="${COPY.sound}" data-k="sound">♪</button>
+          <button type="button" class="icon" data-act="sound" aria-label="${COPY.sound}" data-k="sound"></button>
           <button type="button" class="icon" data-act="pause" aria-label="${COPY.paused}" data-k="pause">Ⅱ</button>
           <button type="button" class="speed" data-act="speed" data-k="speed">1×</button>
         </div>

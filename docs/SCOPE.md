@@ -3,7 +3,7 @@
 
 Measured inventory: 65 of 1213 capabilities, or 5.4%.
 
-Rubric: have is a measured capability count; need is the reference count; percent is total have divided by total need.
+Rubric: have is a measured capability count, and need is the reference count. Percent is total have divided by total need.
 
 | Area | Have | Need | Done | Evidence |
 | --- | ---: | ---: | ---: | --- |

@@ -133,7 +133,7 @@ state/      weighted progress
 
 ## Design roots
 
-The loop follows the owner's design analysis: Desktop Tower Defense maze pressure, readable Bloons-style counters, and a city layer that materially arms the defense.
+The loop follows the owner's design analysis. It has Desktop Tower Defense maze pressure, readable Bloons-style counters, and a city layer that arms the defense.
 
 The surface follows the Popit audit. Rounded panels, a page grammar, brass on dark teal, and short labels.
 

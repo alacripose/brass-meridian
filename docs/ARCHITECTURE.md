@@ -59,17 +59,19 @@ Header slot 29 holds the active face id. Header slot 30 holds the raid face id. 
 
 Slots 41–45 hold the current LOD, resident count, seat chunk and chunk epoch.
 
-The raid is the face the next wave targets. The client counts live enemies from the enemy count and spawn-left header slots; it does not store a second count.
+The raid is the face the next wave targets. The client counts live enemies from the enemy count and the spawn-left header slots. It keeps no second count.
 
-Travel uses `sim_switch_map`. A return of `-2` means a wave is live, `-3` means no track, and `-4` means not enough brass. Travel resets the seat to that face centre.
+Travel uses `sim_switch_map`. A return of `-2` means a wave is live, and `-3` means no track. `-4` means not enough brass, and travel resets the seat to that face centre.
 
 The track graph is a cube net. Neighbour edges cost 14 to 22 brass, and far hops have no edge (`sim_track_cost` returns `-1`).
 
-The world has six 32 by 32 faces at 1:8 scale. The engine bound is 5,009.375 km against a 40,075 km real planet. A seat steps one cell at a time and crosses a face seam by projecting the point across the cube edge.
+The world has six 32 by 32 faces at 1:8 scale. The engine bound is 5,009.375 km against a 40,075 km real planet. A seat steps one cell at a time.
+
+It crosses a face seam by projecting the point across the cube edge.
 
 Regions are 4 by 4 cells. The stream is the 3 by 3 block around the seat plus seam-neighbour regions. Ids are deduped, sorted, and hashed into a stream epoch.
 
-Chunks are 32 tiles on a side. A cell is four tiles, so a chunk is 8 by 8 cells and a face holds sixteen chunks. Chunk ids hash the terrain sub-seed with the face and chunk coordinate.
+Chunks are 32 tiles on a side, and a cell is four tiles. A chunk is 8 by 8 cells, and a face holds sixteen chunks. Chunk ids hash the terrain sub-seed with the face and chunk coordinate.
 
 LOD levels are Near, Mid and Far, chosen by chunk ring. Ring 0 is Near, ring 1 is Mid, and ring 2 or more is Far. Every chunk carries four skirt bits, so a level change never opens an edge.
 

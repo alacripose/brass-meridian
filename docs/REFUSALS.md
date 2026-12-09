@@ -36,7 +36,7 @@ The affordance refresh reads `data-maxed` first. A maxed button stays disabled.
 
 ## `prose-overflow`
 
-A doc sentence is over 24 words, a paragraph is over 3 sentences, or a UI string is over 18 words.
+A doc sentence is over 24 words. A paragraph is over 3 sentences, or a UI string is over 18 words.
 
 The gate names the line. Fix the line, not the limit.
 

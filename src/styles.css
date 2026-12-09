@@ -94,7 +94,6 @@ button:disabled {
   opacity: 0.38;
 }
 
-/* ---------- top bar ---------- */
 
 .topbar {
   position: absolute;
@@ -279,7 +278,6 @@ button:disabled {
   background: transparent;
 }
 
-/* ---------- wave strip ---------- */
 
 .wavebar {
   position: absolute;
@@ -411,7 +409,6 @@ button:disabled {
   box-shadow: none;
 }
 
-/* ---------- placement hint ---------- */
 
 .placement {
   position: absolute;
@@ -448,7 +445,6 @@ button:disabled {
   letter-spacing: 0.06em;
 }
 
-/* ---------- dock ---------- */
 
 .dock {
   position: absolute;
@@ -560,7 +556,6 @@ button:disabled {
   border-top: 1.5px solid currentColor;
 }
 
-/* ---------- sheet ---------- */
 
 .sheet {
   position: absolute;
@@ -627,7 +622,6 @@ button:disabled {
   -webkit-overflow-scrolling: touch;
 }
 
-/* ---------- build cards ---------- */
 
 .cards {
   display: grid;
@@ -759,7 +753,6 @@ button:disabled {
   flex: 0 0 auto;
 }
 
-/* ---------- tower sheet ---------- */
 
 .tower-head {
   display: flex;
@@ -833,7 +826,6 @@ button:disabled {
   color: var(--muted);
 }
 
-/* ---------- city ---------- */
 
 .track-map {
   margin: 2px 0 8px;
@@ -1129,7 +1121,6 @@ button:disabled {
   color: var(--lime);
 }
 
-/* ---------- intel ---------- */
 
 .intel-grid {
   display: grid;
@@ -1233,7 +1224,6 @@ button:disabled {
   font-weight: 650;
 }
 
-/* ---------- toast ---------- */
 
 .toast {
   position: absolute;
@@ -1270,7 +1260,6 @@ button:disabled {
   border-color: rgba(191, 227, 107, 0.4);
 }
 
-/* ---------- curtain ---------- */
 
 .curtain {
   position: absolute;
@@ -1373,7 +1362,6 @@ button:disabled {
   color: rgba(156, 179, 173, 0.65);
 }
 
-/* ---------- boot ---------- */
 
 .boot {
   position: absolute;
@@ -1428,7 +1416,6 @@ button:disabled {
   }
 }
 
-/* ---------- responsive ---------- */
 
 @media (max-width: 620px) {
   .topbar {
@@ -1595,7 +1582,6 @@ button:disabled {
   }
 }
 
-/* ---------- frontier systems ---------- */
 
 .subblock {
   margin-top: 14px;
