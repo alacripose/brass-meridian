@@ -1,7 +1,7 @@
 {
-  "ok": false,
-  "at": "2026-12-09T14:47:02.175Z",
-  "passed": 47,
+  "ok": true,
+  "at": "2026-12-09T14:49:00.029Z",
+  "passed": 48,
   "total": 48,
   "percent": 5.4,
   "checks": [
@@ -167,7 +167,7 @@
     },
     {
       "name": "typescript tests passed",
-      "ok": false,
+      "ok": true,
       "detail": ""
     },
     {

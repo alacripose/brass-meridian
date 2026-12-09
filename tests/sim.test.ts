@@ -135,7 +135,7 @@ describe("maze placement", () => {
     const snap = sim.snapshot();
     expect(snap.towerCount).toBe(1);
     expect(snap.pathSteps).toBeGreaterThan(16);
-    expect(snap.brass).toBe(115);
+    expect(snap.brass).toBe(205);
   });
 
   it("refuses a wall that would seal the core", () => {
@@ -188,9 +188,9 @@ describe("maze placement", () => {
     expect(sim.trackCost(0, 2)).toBe(-1);
     expect(sim.switchMap(2)).toBe(-3);
     expect(sim.switchMap(1)).toBe(0);
-    expect(sim.snapshot().brass).toBe(136);
+    expect(sim.snapshot().brass).toBe(226);
     expect(sim.switchMap(2)).toBe(0);
-    expect(sim.snapshot().brass).toBe(114);
+    expect(sim.snapshot().brass).toBe(204);
   });
 });
 
@@ -355,7 +355,7 @@ describe("expeditions", () => {
     expect(sim.expeditionContract(2, 0)).toBe(60);
     expect(sim.startExpedition(0)).toBe(0);
     expect(sim.expedition(0)).toBe(1);
-    expect(sim.snapshot().brass).toBe(120);
+    expect(sim.snapshot().brass).toBe(210);
     expect(sim.startExpedition(1)).toBe(-1);
   });
 

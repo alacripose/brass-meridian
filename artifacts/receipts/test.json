@@ -1,7 +1,7 @@
 {
-  "ok": false,
+  "ok": true,
   "kind": "typescript-tests",
-  "at": "2026-12-09T14:47:00.947Z",
-  "code": 1,
-  "ms": 1101
+  "at": "2026-12-09T14:48:58.937Z",
+  "code": 0,
+  "ms": 2080
 }
