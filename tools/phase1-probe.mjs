@@ -89,10 +89,22 @@ const line = (n, clause, ok, detail) => {
   // Brass out is a tower bought; brass in is the bounty the wave pays when the
   // tower kills. Both are read from the core after the run, not assumed.
   const outBefore = snap(ex)[H.brass];
-  // Three coils on the track: a defence that can hold three rounds on 150 brass.
-  ex.sim_place(8, 6, 0);
-  ex.sim_place(8, 3, 0);
-  ex.sim_place(8, 9, 0);
+  // The bot: spend the starting brass the obvious way, best damage first, beside the
+  // track. Two Rail Spikes and one Arc Coil.
+  const bot = [2, 2, 0];
+  const botCells = [[8, 6], [8, 3], [8, 9], [7, 6], [9, 6], [8, 2], [8, 10], [7, 3], [9, 3]];
+  const used = [];
+  const botCellsUsed = (cell) => used.includes(cell.join(","));
+  let spend = 0;
+  bot.forEach((kind, i) => {
+    const cost = ex.sim_tower_cost(kind);
+    const code = ex.sim_place(botCells[i][0], botCells[i][1], kind);
+    if (code === 0) {
+      spend += cost;
+      used.push(botCells[i].join(","));
+    }
+    console.log(`    bot builds kind ${kind} at ${botCells[i][0]},${botCells[i][1]} for ${cost} brass, code ${code}`);
+  });
   const spent = Number((outBefore - snap(ex)[H.brass]).toFixed(1));
   // A round ends when the director says it is no longer running. The spawn count is
   // the queue it announced at the start; brass in and out are the credits and the
@@ -126,12 +138,38 @@ const line = (n, clause, ok, detail) => {
     perWave.push(spawned);
     brass.push(Number(tin.toFixed(1)));
     console.log(`    round ${index}: called ${code === 0 ? "ok" : code}, spawned ${spawned}, brass in ${tin.toFixed(1)}, out ${tout.toFixed(1)}, ended after ${ticks} ticks, active ${ex.sim_wave_active()}, core ${snap(ex)[H.core]}`);
+    // The bot spends what it earned: best damage it can afford, next to the track.
+    for (const cell of botCells) {
+      if (botCellsUsed(cell)) continue;
+      const kind = snap(ex)[H.brass] >= ex.sim_tower_cost(2) ? 2 : 0;
+      if (snap(ex)[H.brass] < ex.sim_tower_cost(kind)) continue;
+      if (ex.sim_place(cell[0], cell[1], kind) === 0) {
+        used.push(cell.join(","));
+        spend += ex.sim_tower_cost(kind);
+        console.log(`    bot buys kind ${kind} at ${cell[0]},${cell[1]} for ${ex.sim_tower_cost(kind)}, brass left ${snap(ex)[H.brass].toFixed(0)}`);
+        break;
+      }
+    }
   }
   const total = perWave.reduce((a, b) => a + b, 0);
-  const closed = rounds.every((r) => r.end === 0 && r.spawned > 0);
-  line(5, "wave director and round economy over three rounds",
-    closed && spent > 0 && brass.some((v) => v > 0),
-    `spawned sum ${total}, brass out (build) ${spent}, in per round ${brass.join("/")}`);
+  const botHealth = snap(ex)[H.core];
+  const botHeld = rounds.every((r) => r.end === 0 && r.spawned > 0) && botHealth > 0;
+  // The other side: a board with nothing on it must lose by round 2, or the game
+  // cannot be lost and the first line would prove nothing.
+  const bare = boot(7);
+  let fell = 0;
+  for (let r = 1; r <= 3; r++) {
+    bare.sim_call_wave();
+    let guard = 0;
+    while (bare.sim_wave_active() === 1 && guard++ < 400) bare.sim_step(1000);
+    if (snap(bare)[H.core] <= 0) {
+      fell = r;
+      break;
+    }
+  }
+  line(5, "wave director and round economy: bot holds rounds 1 to 3, empty board falls by 2",
+    botHeld && fell > 0 && fell <= 2,
+    `bot health ${botHealth}, bot spend ${spend}, brass in per round ${brass.join("/")}; empty board fell at round ${fell}; spawned sum ${total}, build spend ${spent}`);
 }
 
 // 6. base defeat and recovery: drive health to zero, then start a new run.

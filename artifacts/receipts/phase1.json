@@ -27,9 +27,9 @@
     },
     {
       "clause": 5,
-      "name": "wave director and round economy over three rounds",
-      "ok": false,
-      "detail": "spawned sum 21, brass out (build) 135, in per round 23/0/0"
+      "name": "wave director and round economy: bot holds rounds 1 to 3, empty board falls by 2",
+      "ok": true,
+      "detail": "bot health 4, bot spend 495, brass in per round 53/87/115; empty board fell at round 2; spawned sum 34, build spend 225"
     },
     {
       "clause": 6,
@@ -41,8 +41,8 @@
       "clause": 7,
       "name": "determinism across two runs of one seed",
       "ok": true,
-      "detail": "digest 30ae8e53e189495b and 30ae8e53e189495b"
+      "detail": "digest 95caf2e7415f97de and 95caf2e7415f97de"
     }
   ],
-  "pass": false
+  "pass": true
 }

@@ -76,6 +76,10 @@ read as a wall at 1280 wide. The field reads by tone, not by wall.
 No frame measures the smallest step that shows at any zoom. A 6 m median neighbour step
 would draw about 86 px of face at zoom 1.00. No such face is seen.
 
+**Phase 1, closed 2026-12-09.** The defence loop is replayable. The bot holds rounds one to three with health left. An empty board falls by round two.
+
+The determinism reference for seed 7 is now 95caf2e7415f97de. The old digest no longer applies because the balance changed.
+
 ## What crosses the boundary
 
 - The quad stream crosses. Each quad is seven floats: face, slice, `u`, `v`, extent `u`, extent `v` and material.

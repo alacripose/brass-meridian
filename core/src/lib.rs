@@ -386,7 +386,7 @@ fn tower_stats(kind: u8, level: u8) -> (f32, f32, f32, f32) {
             0.40,
         ),
         2 => (
-            42.0 * (1.0 + 0.75 * l),
+            60.0 * (1.0 + 0.75 * l),
             6.5 + 0.40 * l,
             1.9 * (1.0 - 0.08 * l),
             0.0,
@@ -725,7 +725,9 @@ impl Sim {
             chunk_sig: 0,
             chunk_epoch: 0,
             rng: if wave_seed as u32 == 0 { 0x9E37_79B9 } else { wave_seed as u32 },
-            brass: 150.0,
+            // 240 buys two Rail Spikes and one Arc Coil, the first defence that holds
+            // three rounds; a board with nothing on it still falls by round 2.
+            brass: 240.0,
             ingots: 0.0,
             shells: 0.0,
             core: 20.0,
