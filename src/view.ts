@@ -506,11 +506,7 @@ export class Battlefield {
     const skirtTone = (t: number) => t * 0.25;
     // Distance from the play area sets how high a cell may stand, so the field rises
     // outward from the board instead of walling it in.
-    const shoulderAt = (x: number, z: number) => {
-      const dx = Math.max(PLAY_X0 - x, 0, x - PLAY_X1);
-      const dz = Math.max(PLAY_Z0 - z, 0, z - PLAY_Z1);
-      return FAR_DATUM + Math.max(0, Math.hypot(dx, dz) - 2) * FAR_SHOULDER;
-    };
+
     this.canvas.dataset.shoulder = FAR_SHOULDER.toFixed(2);
     for (let i = 0; i < count; i++) {
       const o = i * QUAD_FLOATS;
@@ -533,7 +529,9 @@ export class Battlefield {
         if (z0 >= PLAY_Z1 - 0.01 && z0 < PLAY_Z1 + 16) continue;
         // Beyond that margin the camera-side ground is drawn at the board level and
         // never above it, so it cannot rise over the plate.
-        const y = z0 >= PLAY_Z1 - 0.01 ? FAR_DATUM : Math.min(slice, shoulderAt((x0 + x1) / 2, (z0 + z1) / 2));
+        // The field keeps the height the mesher reports, so its own six metre steps
+        // survive. Only the camera-side ground is held at the board level.
+        const y = z0 >= PLAY_Z1 - 0.01 ? FAR_DATUM : slice;
         const t = tone(y);
         push(x0, y, z0, t);
         push(x1, y, z0, t);
