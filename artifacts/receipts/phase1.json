@@ -27,9 +27,9 @@
     },
     {
       "clause": 5,
-      "name": "wave director and round economy over three waves",
+      "name": "wave director and round economy over three rounds",
       "ok": false,
-      "detail": "enemies per wave 2/0/0 total 2, brass out 90, in per wave 23/0/0"
+      "detail": "spawned sum 21, brass out (build) 135, in per round 23/0/0"
     },
     {
       "clause": 6,

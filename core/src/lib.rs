@@ -3093,6 +3093,23 @@ pub extern "C" fn sim_call_wave() -> i32 {
 }
 
 #[no_mangle]
+pub extern "C" fn sim_wave_active() -> i32 {
+    with_sim(|s| i32::from(s.phase == 1))
+}
+
+/// The director round index, exactly the wave the composition was built from.
+#[no_mangle]
+pub extern "C" fn sim_round_index() -> i32 {
+    with_sim(|s| s.wave as i32)
+}
+
+/// Spawns still queued for this round, from the director own queue and index.
+#[no_mangle]
+pub extern "C" fn sim_round_pending() -> i32 {
+    with_sim(|s| s.spawn_queue.len().saturating_sub(s.spawn_index) as i32)
+}
+
+#[no_mangle]
 pub extern "C" fn sim_snapshot_len() -> u32 {
     SNAP_LEN as u32
 }

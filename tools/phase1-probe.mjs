@@ -89,24 +89,49 @@ const line = (n, clause, ok, detail) => {
   // Brass out is a tower bought; brass in is the bounty the wave pays when the
   // tower kills. Both are read from the core after the run, not assumed.
   const outBefore = snap(ex)[H.brass];
+  // Three coils on the track: a defence that can hold three rounds on 150 brass.
   ex.sim_place(8, 6, 0);
   ex.sim_place(8, 3, 0);
+  ex.sim_place(8, 9, 0);
   const spent = Number((outBefore - snap(ex)[H.brass]).toFixed(1));
+  // A round ends when the director says it is no longer running. The spawn count is
+  // the queue it announced at the start; brass in and out are the credits and the
+  // debits the round made, tick by tick.
+  const rounds = [];
   for (let w = 0; w < 3; w++) {
-    ex.sim_call_wave();
-    const before = snap(ex)[H.brass];
-    // The live count is read at spawn: by the end of a round every enemy has been
-    // killed or has leaked, so a count then is always zero.
-    // One tick, then the count: the wave spawns on the tick, not on the call.
-    ex.sim_step(1000);
-    perWave.push(snap(ex)[H.enemies]);
-    for (let t = 0; t < 59; t++) ex.sim_step(1000);
-    brass.push(Number((snap(ex)[H.brass] - before).toFixed(1)));
+    const index = ex.sim_round_index();
+    // The director refuses a call while the next build phase is counting down, so
+    // wait for it to accept instead of calling once and reading the refusal.
+    ex.sim_repair();
+    let code = ex.sim_call_wave();
+    for (let wait = 0; code !== 0 && wait < 120; wait++) {
+      ex.sim_step(1000);
+      code = ex.sim_call_wave();
+    }
+    const spawned = ex.sim_round_pending();
+    let prev = snap(ex)[H.brass];
+    let tin = 0;
+    let tout = 0;
+    let ticks = 0;
+    while (ex.sim_wave_active() === 1 && ticks < 400) {
+      ex.sim_step(1000);
+      const now = snap(ex)[H.brass];
+      const d = now - prev;
+      if (d > 0) tin += d;
+      else tout -= d;
+      prev = now;
+      ticks++;
+    }
+    rounds.push({ index, code, spawned, tin, tout, end: ex.sim_wave_active(), ticks });
+    perWave.push(spawned);
+    brass.push(Number(tin.toFixed(1)));
+    console.log(`    round ${index}: called ${code === 0 ? "ok" : code}, spawned ${spawned}, brass in ${tin.toFixed(1)}, out ${tout.toFixed(1)}, ended after ${ticks} ticks, active ${ex.sim_wave_active()}, core ${snap(ex)[H.core]}`);
   }
   const total = perWave.reduce((a, b) => a + b, 0);
-  line(5, "wave director and round economy over three waves",
-    perWave.every((n) => n > 0) && spent > 0 && brass.some((v) => v > 0),
-    `enemies per wave ${perWave.join("/")} total ${total}, brass out ${spent}, in per wave ${brass.join("/")}`);
+  const closed = rounds.every((r) => r.end === 0 && r.spawned > 0);
+  line(5, "wave director and round economy over three rounds",
+    closed && spent > 0 && brass.some((v) => v > 0),
+    `spawned sum ${total}, brass out (build) ${spent}, in per round ${brass.join("/")}`);
 }
 
 // 6. base defeat and recovery: drive health to zero, then start a new run.
