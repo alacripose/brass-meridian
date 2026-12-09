@@ -157,6 +157,8 @@ type Exports = {
   sim_call_wave(): number;
   sim_switch_map(map: number): number;
   sim_map_tower_count(map: number): number;
+  sim_wall_count(): number;
+  sim_wall_cell(index: number, axis: number): number;
   sim_track_cost(from: number, to: number): number;
   sim_snapshot_len(): number;
   sim_snapshot_ptr(): number;
@@ -416,6 +418,13 @@ export class Sim {
 
   switchMap(map: number): number {
     return this.ex.sim_switch_map(map);
+  }
+
+  walls(): Array<{ gx: number; gz: number }> {
+    const out: Array<{ gx: number; gz: number }> = [];
+    const n = this.ex.sim_wall_count();
+    for (let i = 0; i < n; i++) out.push({ gx: this.ex.sim_wall_cell(i, 0), gz: this.ex.sim_wall_cell(i, 1) });
+    return out;
   }
 
   mapTowerCount(map: number): number {

@@ -10,6 +10,7 @@ export type ViewOptions = {
   buildKind: number | null;
   hover: Cell | null;
   hoverOk: boolean;
+  walls?: Cell[];
   paused: boolean;
   eco: { soil: number; water: number; cover: number };
   line: { buffer: number; convoy: boolean; on: boolean; rule: boolean };
@@ -130,6 +131,8 @@ export class Battlefield {
   private readonly pathDummy = new THREE.Object3D();
   private readonly towerCache = new Map<number, THREE.Group>();
   private readonly towerSig = { value: "" };
+  private readonly wallGroup = new THREE.Group();
+  private wallSig = "";
   private readonly enemies: EnemySlot[] = [];
   private readonly projectiles: THREE.Mesh[] = [];
   private readonly beams: THREE.LineSegments;
@@ -269,7 +272,7 @@ export class Battlefield {
     this.hoverPlane.visible = false;
     this.scene.add(this.hoverPlane);
 
-    this.scene.add(this.towerGroup, this.enemyGroup);
+    this.scene.add(this.towerGroup, this.enemyGroup, this.wallGroup);
     this.fxGroup.renderOrder = 4;
     this.scene.add(this.fxGroup);
 
@@ -1704,6 +1707,7 @@ export class Battlefield {
     const snap = options.snapshot;
     this.applySeason(Math.round(snap.world.season));
     this.applyChunks(snap);
+    this.applyWalls(snap.map, options.walls ?? []);
     if (snap.score !== this.scoreShown) {
       this.scoreShown = snap.score;
       this.drawScore(snap.score);
@@ -1913,6 +1917,39 @@ export class Battlefield {
   }
 
   // Every tile shows its own state. No panel repeats it in words.
+  // Walls come from the loaded map in the core, not from a copy of the numbers.
+  private applyWalls(map: number, walls: Cell[]) {
+    let hash = 0;
+    for (const w of walls) hash = (hash * 31 + w.gx * 17 + w.gz) | 0;
+    const sig = `${map}:${walls.length}:${hash}`;
+    if (sig === this.wallSig) return;
+    this.wallSig = sig;
+    for (const child of [...this.wallGroup.children]) {
+      this.wallGroup.remove(child);
+      if (child instanceof THREE.Mesh) {
+        child.geometry.dispose();
+        const mat = child.material;
+        if (Array.isArray(mat)) for (const m of mat) m.dispose();
+        else mat.dispose();
+      }
+    }
+    if (walls.length === 0) return;
+    const block = new THREE.BoxGeometry(CELL * 0.94, 2.4, CELL * 0.94);
+    const capGeo = new THREE.BoxGeometry(CELL * 0.94, 0.16, CELL * 0.94);
+    const body = new THREE.MeshStandardMaterial({ color: 0x33403b, roughness: 0.92, metalness: 0.18 });
+    const cap = new THREE.MeshStandardMaterial({ color: COL.brass, emissive: 0x6b4a14, roughness: 0.5, metalness: 0.5 });
+    for (const w of walls) {
+      const mesh = new THREE.Mesh(block, body);
+      mesh.position.set(worldX(w.gx), 1.2, worldZ(w.gz));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      this.wallGroup.add(mesh);
+      const top = new THREE.Mesh(capGeo, cap);
+      top.position.set(worldX(w.gx), 2.44, worldZ(w.gz));
+      this.wallGroup.add(top);
+    }
+  }
+
   private applyTiles(snap: Snapshot, options: ViewOptions, now: number) {
     const buffer = options.line.buffer;
     const convoy = options.line.convoy;

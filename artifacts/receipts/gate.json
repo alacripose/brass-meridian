@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-09T15:48:06.864Z",
+  "at": "2026-12-09T16:01:07.016Z",
   "passed": 48,
   "total": 48,
   "percent": 5.4,
@@ -163,7 +163,7 @@
     {
       "name": "wasm receipt matches artifact",
       "ok": true,
-      "detail": "64c5c73f50feafa5908cfc8c97a8728c0b07291bfc9676db68443bcfa14b9c1d"
+      "detail": "dda002fd15fe419e6c744ada168d11421bc61ea0392821a857407a81ac738263"
     },
     {
       "name": "typescript tests passed",

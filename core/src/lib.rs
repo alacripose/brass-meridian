@@ -2565,7 +2565,8 @@ impl Sim {
         w.push(self.world.z);
         w.extend_from_slice(&self.stream_epoch.to_le_bytes());
         w.extend_from_slice(&self.chunk_epoch.to_le_bytes());
-        self.save_buf = w;
+        self.save_buf.clear();
+        self.save_buf.extend_from_slice(&w);
         &self.save_buf
     }
 
@@ -3413,6 +3414,38 @@ pub extern "C" fn sim_preview_cell(index: u32, axis: u32) -> i32 {
         }
         let (x, z) = s.preview_cells[i];
         if axis == 1 { z as i32 } else { x as i32 }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_wall_count() -> i32 {
+    with_sim(|s| {
+        if !s.custom_ready {
+            return 0;
+        }
+        s.custom_cells.iter().filter(|c| **c).count() as i32
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_wall_cell(index: u32, axis: u32) -> i32 {
+    with_sim(|s| {
+        if !s.custom_ready {
+            return -1;
+        }
+        let mut seen = 0u32;
+        for at in 0..NCELL {
+            if !s.custom_cells[at] {
+                continue;
+            }
+            if seen == index {
+                let gx = at % GW;
+                let gz = at / GW;
+                return if axis == 1 { gz as i32 } else { gx as i32 };
+            }
+            seen += 1;
+        }
+        -1
     })
 }
 

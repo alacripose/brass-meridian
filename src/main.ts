@@ -409,6 +409,7 @@ function frame(now: number) {
   });
   world.update({
     snapshot: snap,
+    walls: sim.walls(),
     selectedTower: state.selected >= 0 ? state.selected : null,
     buildKind: state.buildKind,
     hover: state.hover,
@@ -430,6 +431,16 @@ let lastTime = 0;
 let lastRaidWave = 0;
 let lastExpedition = false;
 
+// @ts-expect-error the node loader carries no types, and the page bundles it.
+import { mazeBytes } from "../tools/maze.mjs";
+import maze01 from "../data/maps/maze-01.json";
+
+// The maze is data. The page reads the same file the probe reads.
+function loadMaze(game: Sim) {
+  const code = game.importMap((mazeBytes as (rows: string[]) => Uint8Array)(maze01.grid));
+  if (code !== 0) console.warn("maze import refused", code);
+}
+
 async function main() {
   try {
     sim = await Sim.load();
@@ -449,6 +460,7 @@ async function main() {
     sim.init(newSeed());
     if (offered) clearSave();
   }
+  loadMaze(sim);
   installWorld();
   buildHud(offered && resumed);
   if (offlineGain > 0) hud.showToast(`${COPY.line}: +${Math.round(offlineGain)} shells.`, "good");

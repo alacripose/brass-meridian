@@ -1,7 +1,7 @@
 // The map loader. A map is data: one grid of characters, read into the core map
 // format. A second map is a new file here, not a code change.
 //   node tools/maze.mjs data/maps/maze-01.json
-import { readFileSync } from "node:fs";
+// The file system is used only by the command line; the page imports mazeBytes.
 
 /** BMMP: magic, version 1, kind 1, wall count, then one byte pair per wall cell. */
 export function mazeBytes(rows) {
@@ -20,11 +20,13 @@ export function mazeBytes(rows) {
   return bytes;
 }
 
-export function loadMaze(path) {
-  return mazeBytes(JSON.parse(readFileSync(path, "utf8")).grid);
+export function loadMaze(json) {
+  return mazeBytes(json.grid);
 }
 
-if (process.argv[1] && process.argv[1].endsWith("maze.mjs")) {
-  const bytes = loadMaze(process.argv[2] ?? "data/maps/maze-01.json");
+if (typeof process !== "undefined" && process.argv[1] && process.argv[1].endsWith("maze.mjs")) {
+  const { readFileSync } = await import("node:fs");
+  const path = process.argv[2] ?? "data/maps/maze-01.json";
+  const bytes = loadMaze(JSON.parse(readFileSync(path, "utf8")));
   console.log(`MAZE bytes=${bytes.length} walls=${bytes[6]}`);
 }

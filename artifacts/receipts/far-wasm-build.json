@@ -1,7 +1,7 @@
 {
   "ok": true,
   "kind": "far-wasm-build",
-  "at": "2026-12-09T15:47:07.541Z",
+  "at": "2026-12-09T15:58:18.845Z",
   "bytes": 875303,
   "sha256": "705aabb6c2bf23c5f6e2b9902298ad4e003bdc86fe6e52aa9898f4c4732d176c",
   "target": "wasm32-unknown-unknown",
@@ -13,5 +13,5 @@
     "crates/voxel-client/src/far_terrain.rs": "3f526d2ba6ffa6bb088dfc925805b009aca64f05adb4411d311f12e7d6b39817",
     "crates/voxel-client/src/lod.rs": "6d5fa27a98bcf0d4dc192161671d528113ff87aa7cca35f87018ac564c6690c5"
   },
-  "ms": 540
+  "ms": 513
 }

@@ -41,7 +41,7 @@
       "clause": 7,
       "name": "determinism across two runs of one seed",
       "ok": true,
-      "detail": "digest 95caf2e7415f97de and 95caf2e7415f97de"
+      "detail": "digest 51b5ffe73098ba88 and 51b5ffe73098ba88"
     },
     {
       "clause": 8,
@@ -60,6 +60,18 @@
       "name": "a preview shows the route a tower would make before it is confirmed",
       "ok": true,
       "detail": "at 2,6, place 0; before 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6; after 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 3,7 3,8 3,9 4,9 5,9 5,10 5,11 4,11 3,11 2,11 1,11 1,10 1,9 1,8 1,7 1,6 0,6"
+    },
+    {
+      "clause": 11,
+      "name": "a run on map 1 walks to the gate and moves to map 2",
+      "ok": true,
+      "detail": "map 0 route 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6, map 1 code 0 route 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6, map 2 code 0 route 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6"
+    },
+    {
+      "clause": 12,
+      "name": "a save on map 2 keeps the map id, the walls and the towers",
+      "ok": true,
+      "detail": "import 0, place 0, load 0, saved 267 head 66,77,71,49; map 2 -> 2, walls 110 -> 110, towers 1 -> 1"
     }
   ],
   "pass": true

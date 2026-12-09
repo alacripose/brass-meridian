@@ -18,7 +18,11 @@ const boot = (seed) => {
 };
 // A copy, not a view: the module may grow its memory between two reads.
 const snap = (ex) => new Float32Array(ex.memory.buffer, ex.sim_snapshot_ptr(), ex.sim_snapshot_len()).slice();
-const save = (ex) => Buffer.from(new Uint8Array(ex.memory.buffer, ex.sim_save_ptr(), ex.sim_save_len()));
+const save = (ex) => {
+  const len = ex.sim_save_len();
+  const ptr = ex.sim_save_ptr();
+  return Buffer.from(new Uint8Array(ex.memory.buffer, ptr, len));
+};
 const digest = (ex) => createHash("sha256").update(save(ex)).digest("hex").slice(0, 16);
 
 const rows = [];
@@ -280,6 +284,48 @@ const line = (n, clause, ok, detail) => {
   line(10, "a preview shows the route a tower would make before it is confirmed",
     before.length > 0 && after.length > 0 && built === 0 && confirmed === asText(after),
     `at ${at ? at.join(",") : "none"}, place ${built}; before ${asText(before)}; after ${confirmed}`);
+}
+
+// 11. a run on map 1 walks to the gate and moves to map 2.
+{
+  const ex = boot(7);
+  const asText = (l) => l.map((c) => c.join(",")).join(" ");
+  const readRoute = () => Array.from({ length: ex.sim_route_len() }, (_, i) => [ex.sim_route_cell(i, 0), ex.sim_route_cell(i, 1)]);
+  const from = snap(ex)[29];
+  const route0 = readRoute();
+  const to1 = ex.sim_switch_map(1);
+  const id1 = snap(ex)[29];
+  const route1 = readRoute();
+  const to2 = ex.sim_switch_map(2);
+  const id2 = snap(ex)[29];
+  const route2 = readRoute();
+  line(11, "a run on map 1 walks to the gate and moves to map 2",
+    from === 0 && to1 === 0 && id1 === 1 && to2 === 0 && id2 === 2 && route2.length > 0,
+    `map ${from} route ${asText(route0)}, map ${id1} code ${to1} route ${asText(route1)}, map ${id2} code ${to2} route ${asText(route2)}`);
+}
+
+// 12. a save on map 2 keeps the map id, the walls and the towers.
+{
+  const grid = JSON.parse(readFileSync(resolve(root, "data/maps/maze-01.json"), "utf8")).grid;
+  const ex = boot(7);
+  const bytes = mazeBytes(grid);
+  const ptr = ex.sim_snapshot_ptr();
+  new Uint8Array(ex.memory.buffer).set(bytes, ptr);
+  const imported = ex.sim_import_map(ptr, bytes.length);
+  ex.sim_switch_map(1);
+  ex.sim_switch_map(2);
+  const placed = ex.sim_place(2, 1, 0);
+  const before = { map: snap(ex)[29], walls: ex.sim_wall_count(), towers: snap(ex)[H.towers] };
+  const saved = save(ex);
+  const fresh = boot(7);
+  const fptr = fresh.sim_snapshot_ptr();
+  new Uint8Array(fresh.memory.buffer).set(saved, fptr);
+  const code = fresh.sim_load(fptr, saved.length);
+  const after = { map: snap(fresh)[29], walls: fresh.sim_wall_count(), towers: snap(fresh)[H.towers] };
+  line(12, "a save on map 2 keeps the map id, the walls and the towers",
+    code === 0 && imported === 0 && placed === 0 &&
+      before.map === after.map && before.walls === after.walls && before.towers === after.towers,
+    `import ${imported}, place ${placed}, load ${code}, saved ${saved.length} head ${saved[0]},${saved[1]},${saved[2]},${saved[3]}; map ${before.map} -> ${after.map}, walls ${before.walls} -> ${after.walls}, towers ${before.towers} -> ${after.towers}`);
 }
 
 mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });
