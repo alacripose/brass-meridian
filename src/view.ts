@@ -523,6 +523,9 @@ export class Battlefield {
         const x1 = ox + u + w;
         const z0 = oz + v;
         const z1 = oz + v + h;
+        // The ground between the camera and the board belongs to the board: a cell
+        // on the camera side of the plate, inside the near margin, is not drawn.
+        if (z0 >= PLAY_Z1 - 0.01 && z0 < PLAY_Z1 + 16) continue;
         const y = Math.min(slice, shoulderAt((x0 + x1) / 2, (z0 + z1) / 2));
         const t = tone(y);
         push(x0, y, z0, t);
