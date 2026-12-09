@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-09T16:01:07.016Z",
+  "at": "2026-12-09T16:14:41.281Z",
   "passed": 48,
   "total": 48,
   "percent": 5.4,
@@ -28,7 +28,7 @@
     {
       "name": "ledger has rows",
       "ok": true,
-      "detail": "237 rows"
+      "detail": "238 rows"
     },
     {
       "name": "ledger failures",

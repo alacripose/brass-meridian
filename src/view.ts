@@ -1918,7 +1918,12 @@ export class Battlefield {
 
   // Every tile shows its own state. No panel repeats it in words.
   // Walls come from the loaded map in the core, not from a copy of the numbers.
+  wallMeshCount(): number {
+    return this.wallGroup.children.length;
+  }
+
   private applyWalls(map: number, walls: Cell[]) {
+    this.canvas.dataset.walls = String(walls.length);
     let hash = 0;
     for (const w of walls) hash = (hash * 31 + w.gx * 17 + w.gz) | 0;
     const sig = `${map}:${walls.length}:${hash}`;
@@ -1933,6 +1938,7 @@ export class Battlefield {
         else mat.dispose();
       }
     }
+    this.canvas.dataset.wallMeshes = String(this.wallGroup.children.length);
     if (walls.length === 0) return;
     const block = new THREE.BoxGeometry(CELL * 0.94, 2.4, CELL * 0.94);
     const capGeo = new THREE.BoxGeometry(CELL * 0.94, 0.16, CELL * 0.94);
@@ -1948,6 +1954,8 @@ export class Battlefield {
       top.position.set(worldX(w.gx), 2.44, worldZ(w.gz));
       this.wallGroup.add(top);
     }
+    this.canvas.dataset.wallMeshes = String(this.wallGroup.children.length);
+    this.canvas.dataset.wallAt = `${walls[0].gx},${walls[0].gz}@${worldX(walls[0].gx).toFixed(2)},${worldZ(walls[0].gz).toFixed(2)}`;
   }
 
   private applyTiles(snap: Snapshot, options: ViewOptions, now: number) {

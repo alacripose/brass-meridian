@@ -401,6 +401,7 @@ function frame(now: number) {
     saveGame(sim);
   }
 
+  canvas.dataset.map = String(snap.map);
   hud.update(snap, {
     started: state.started,
     sound: audio.on,
@@ -437,7 +438,14 @@ import maze01 from "../data/maps/maze-01.json";
 
 // The maze is data. The page reads the same file the probe reads.
 function loadMaze(game: Sim) {
-  const code = game.importMap((mazeBytes as (rows: string[]) => Uint8Array)(maze01.grid));
+  const bytes = (mazeBytes as (rows: string[]) => Uint8Array)(maze01.grid);
+  let code = game.importMap(bytes);
+  if (code === -4) {
+    // A community map is stored. The shipped maze is the boot map, so it replaces it.
+    game.clearMap();
+    code = game.importMap(bytes);
+  }
+  canvas.dataset.maze = String(code);
   if (code !== 0) console.warn("maze import refused", code);
 }
 
@@ -462,6 +470,13 @@ async function main() {
   }
   loadMaze(sim);
   installWorld();
+  // A readout for the harness: the wall cell count, the map id and the mesh count.
+  (window as unknown as { bm: unknown }).bm = {
+    walls: () => sim.walls().length,
+    map: () => sim.snapshot().map,
+    meshes: () => world.wallMeshCount(),
+    step: () => frame(performance.now()),
+  };
   buildHud(offered && resumed);
   if (offlineGain > 0) hud.showToast(`${COPY.line}: +${Math.round(offlineGain)} shells.`, "good");
   lastSnapshot = sim.snapshot();
