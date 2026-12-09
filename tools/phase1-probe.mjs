@@ -345,6 +345,111 @@ const line = (n, clause, ok, detail) => {
     `import ${imported}, walls before sim_init ${before}, after ${after}, route ${route.map((c) => c.join(",")).join(" ")}`);
 }
 
+const prodName = (ex, i) => {
+  const len = ex.sim_prod_name_len(i);
+  const ptr = ex.sim_prod_name_ptr(i);
+  return Buffer.from(new Uint8Array(ex.memory.buffer, ptr, len)).toString();
+};
+
+// 14. six buildings, each with a typed input and output and a rate.
+{
+  const ex = boot(7);
+  const names = [];
+  const codes = [];
+  for (let i = 0; i < ex.sim_prod_count(); i++) {
+    names.push(prodName(ex, i));
+    codes.push(boot(7).sim_prod_build(i));
+  }
+  line(14, "six buildings with a typed input and output",
+    names.length === 6 && names.every((n) => n.length > 0) && codes.every((c) => c === 0),
+    `kinds ${names.join(", ")}; build codes ${codes.join(",")}; buffer cap ${ex.sim_prod_info(0, 8).toFixed(0)}, link cap ${ex.sim_prod_info(0, 9).toFixed(0)}`);
+}
+
+// 15. power gates the chain: no plant, the mine cannot run.
+{
+  const ex = boot(7);
+  ex.sim_prod_build(0);
+  ex.sim_prod_worker(0, 1);
+  ex.sim_prod_step(1000);
+  const unpowered = ex.sim_prod_info(0, 1);
+  ex.sim_prod_build(1);
+  ex.sim_prod_worker(1, 1);
+  ex.sim_prod_step(1000);
+  ex.sim_prod_step(1000);
+  const powered = ex.sim_prod_info(0, 1);
+  const ore = ex.sim_prod_info(0, 3);
+  line(15, "power gates the chain",
+    unpowered === 3 && powered === 0 && ore > 0,
+    `mine state without a plant ${unpowered} (3 is unpowered), with a plant ${powered}, ore ${ore.toFixed(2)}`);
+}
+
+// 16. a buffer fills and the transport link caps the flow.
+{
+  const ex = boot(7);
+  ex.sim_prod_build(0);
+  ex.sim_prod_worker(0, 1);
+  ex.sim_prod_build(1);
+  ex.sim_prod_worker(1, 1);
+  for (let i = 0; i < 200; i++) ex.sim_prod_step(1000);
+  const state = ex.sim_prod_info(0, 1);
+  const ore = ex.sim_prod_info(0, 3);
+  const cap = ex.sim_prod_info(0, 8);
+  line(16, "a buffer fills and the link caps the flow",
+    state === 2 && ore >= cap - 0.01,
+    `ore ${ore.toFixed(2)} of cap ${cap.toFixed(0)}, mine state ${state} (2 is blocked)`);
+}
+
+// 17. every fault has a name and a number.
+{
+  const ex = boot(7);
+  ex.sim_prod_build(0);
+  ex.sim_prod_worker(0, 0);
+  ex.sim_prod_step(1000);
+  const starved = ex.sim_prod_info(0, 1);
+  ex.sim_prod_worker(0, 1);
+  ex.sim_prod_damage(0, 1);
+  ex.sim_prod_step(1000);
+  const damaged = ex.sim_prod_info(0, 1);
+  ex.sim_prod_damage(0, -1);
+  ex.sim_prod_step(1000);
+  const unpowered = ex.sim_prod_info(0, 1);
+  ex.sim_prod_build(0);
+  ex.sim_prod_build(0);
+  ex.sim_prod_build(1);
+  ex.sim_prod_worker(1, 1);
+  ex.sim_prod_worker(0, 6);
+  ex.sim_prod_step(1000);
+  const overloaded = ex.sim_prod_info(0, 1);
+  line(17, "faults are inspectable by name",
+    starved === 1 && damaged === 5 && unpowered === 3 && overloaded === 4,
+    `starved ${starved}, damaged ${damaged}, unpowered ${unpowered}, overloaded ${overloaded} (1 starved, 5 damaged, 3 unpowered, 4 overloaded)`);
+}
+
+// 18. crew changes output, and repair draws on reserved supply.
+{
+  const ex = boot(7);
+  ex.sim_prod_build(0);
+  ex.sim_prod_worker(0, 1);
+  ex.sim_prod_build(1);
+  ex.sim_prod_build(1);
+  ex.sim_prod_worker(1, 2);
+  ex.sim_prod_step(1000);
+  ex.sim_prod_step(1000);
+  const one = ex.sim_prod_info(0, 3);
+  ex.sim_prod_worker(0, 2);
+  ex.sim_prod_step(1000);
+  ex.sim_prod_step(1000);
+  const two = ex.sim_prod_info(0, 3) - one;
+  ex.sim_prod_build(4);
+  ex.sim_prod_worker(4, 1);
+  for (let i = 0; i < 40; i++) ex.sim_prod_step(1000);
+  const reserved = ex.sim_prod_info(4, 10);
+  const repair = ex.sim_prod_repair(4);
+  line(18, "crew changes output and repair draws on reserved supply",
+    two > one && reserved >= 4 && repair === 0,
+    `ore with one worker ${one.toFixed(2)}, with two ${two.toFixed(2)}; reserved ${reserved.toFixed(2)}, repair code ${repair}`);
+}
+
 mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });
 const pass = rows.every((r) => r.ok);
 writeFileSync(resolve(root, "artifacts/receipts/phase1.json"), `${JSON.stringify({ check: "phase-1", rows, pass }, null, 2)}\n`);

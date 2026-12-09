@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "at": "2026-12-09T16:36:11.436Z",
+  "at": "2026-12-09T16:46:48.096Z",
   "passed": 48,
   "total": 48,
   "percent": 5.4,
@@ -28,7 +28,7 @@
     {
       "name": "ledger has rows",
       "ok": true,
-      "detail": "239 rows"
+      "detail": "240 rows"
     },
     {
       "name": "ledger failures",
@@ -163,7 +163,7 @@
     {
       "name": "wasm receipt matches artifact",
       "ok": true,
-      "detail": "0bc61fbb556eb4374a6f408e51091e26ba9021fd202eb692e3be5dcf1aba9b37"
+      "detail": "e5ef9b6170e27ef7418961e107999dd05cb4c99beefec52e5fc1e1938eace4bf"
     },
     {
       "name": "typescript tests passed",

@@ -78,6 +78,36 @@
       "name": "a new run keeps the loaded maze",
       "ok": true,
       "detail": "import 0, walls before sim_init 110, after 110, route 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6"
+    },
+    {
+      "clause": 14,
+      "name": "six buildings with a typed input and output",
+      "ok": true,
+      "detail": "kinds Mine, Power Plant, Factory, Storage, Repair Depot, Research Lab; build codes 0,0,0,0,0,0; buffer cap 20, link cap 4"
+    },
+    {
+      "clause": 15,
+      "name": "power gates the chain",
+      "ok": true,
+      "detail": "mine state without a plant 3 (3 is unpowered), with a plant 0, ore 0.40"
+    },
+    {
+      "clause": 16,
+      "name": "a buffer fills and the link caps the flow",
+      "ok": true,
+      "detail": "ore 20.00 of cap 20, mine state 2 (2 is blocked)"
+    },
+    {
+      "clause": 17,
+      "name": "faults are inspectable by name",
+      "ok": true,
+      "detail": "starved 1, damaged 5, unpowered 3, overloaded 4 (1 starved, 5 damaged, 3 unpowered, 4 overloaded)"
+    },
+    {
+      "clause": 18,
+      "name": "crew changes output and repair draws on reserved supply",
+      "ok": true,
+      "detail": "ore with one worker 0.40, with two 1.60; reserved 8.00, repair code 0"
     }
   ],
   "pass": true

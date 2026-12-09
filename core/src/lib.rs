@@ -673,6 +673,16 @@ struct Sim {
     score: u32,
     kills: u32,
     city: [u8; 4],
+    prod_level: [u8; 6],
+    prod_workers: [u8; 6],
+    prod_damage: [f32; 6],
+    prod_state: [u8; 6],
+    prod_ore: f32,
+    prod_energy: f32,
+    prod_goods: f32,
+    prod_research: f32,
+    prod_reserved: f32,
+    prod_link_used: f32,
     map: u8,
     threat: u8,
     wave_bonus: f32,
@@ -741,6 +751,16 @@ impl Sim {
             score: 0,
             kills: 0,
             city: [0; 4],
+            prod_level: [0; 6],
+            prod_workers: [0; 6],
+            prod_damage: [0.0; 6],
+            prod_state: [0; 6],
+            prod_ore: 0.0,
+            prod_energy: 0.0,
+            prod_goods: 0.0,
+            prod_research: 0.0,
+            prod_reserved: 0.0,
+            prod_link_used: 0.0,
             map: 0,
             threat: threat_for(1, wave_seed),
             wave_bonus: 1.0,
@@ -2256,6 +2276,130 @@ impl Sim {
         }
     }
 
+    fn prod_cap(&self) -> f32 {
+        20.0 + self.city[3] as f32 * 20.0
+    }
+
+    fn prod_link_cap(&self) -> f32 {
+        4.0 + self.city[3] as f32 * 2.0
+    }
+
+    fn prod_build(&mut self, kind: usize) -> i32 {
+        if kind >= 6 {
+            return -1;
+        }
+        if self.prod_level[kind] >= 3 {
+            return -2;
+        }
+        let cost = 40.0 + kind as f32 * 10.0;
+        if self.brass < cost {
+            return -3;
+        }
+        self.brass -= cost;
+        self.prod_level[kind] += 1;
+        0
+    }
+
+    fn prod_step(&mut self, dt: f32) {
+        let cap = self.prod_cap();
+        let link = self.prod_link_cap();
+        self.prod_link_used = 0.0;
+        for i in 0..6usize {
+            if self.prod_level[i] == 0 {
+                self.prod_state[i] = 0;
+                continue;
+            }
+            if self.prod_damage[i] > 0.0 {
+                self.prod_state[i] = 5;
+                continue;
+            }
+            let workers = self.prod_workers[i] as f32;
+            if workers > self.prod_level[i] as f32 * 2.0 {
+                self.prod_state[i] = 4;
+                continue;
+            }
+            if workers <= 0.0 {
+                self.prod_state[i] = 1;
+                continue;
+            }
+            let amount = self.prod_level[i] as f32 * workers * 0.4 * dt;
+            match i {
+                0 => {
+                    if self.prod_link_used + amount > link {
+                        self.prod_state[i] = 4;
+                        continue;
+                    }
+                    if self.prod_energy < amount {
+                        self.prod_state[i] = 3;
+                        continue;
+                    }
+                    if self.prod_ore >= cap {
+                        self.prod_state[i] = 2;
+                        continue;
+                    }
+                    self.prod_energy -= amount;
+                    self.prod_ore = (self.prod_ore + amount).min(cap);
+                    self.prod_link_used += amount;
+                    self.prod_state[i] = 0;
+                }
+                1 => {
+                    let fuel = amount * 0.4;
+                    if self.brass < fuel {
+                        self.prod_state[i] = 1;
+                        continue;
+                    }
+                    if self.prod_energy >= cap {
+                        self.prod_state[i] = 2;
+                        continue;
+                    }
+                    self.brass -= fuel;
+                    self.prod_energy = (self.prod_energy + amount * 1.2).min(cap);
+                    self.prod_state[i] = 0;
+                }
+                2 => {
+                    if self.prod_ore < amount || self.prod_energy < amount * 0.5 {
+                        self.prod_state[i] = 1;
+                        continue;
+                    }
+                    if self.prod_goods >= cap {
+                        self.prod_state[i] = 2;
+                        continue;
+                    }
+                    self.prod_ore -= amount;
+                    self.prod_energy -= amount * 0.5;
+                    self.prod_goods = (self.prod_goods + amount).min(cap);
+                    self.prod_state[i] = 0;
+                }
+                3 => {
+                    self.prod_state[i] = 0;
+                }
+                4 => {
+                    if self.prod_ore < amount {
+                        self.prod_state[i] = 1;
+                        continue;
+                    }
+                    self.prod_ore -= amount;
+                    self.prod_reserved = (self.prod_reserved + amount * 0.5).min(cap);
+                    if self.core < self.core_max {
+                        let heal = (amount * 0.5).min(self.core_max - self.core);
+                        self.core += heal;
+                        self.prod_reserved = (self.prod_reserved - heal).max(0.0);
+                    }
+                    self.prod_state[i] = 0;
+                }
+                _ => {
+                    if self.prod_energy < amount {
+                        self.prod_state[i] = 3;
+                        continue;
+                    }
+                    self.prod_energy -= amount;
+                    self.prod_research += amount;
+                    self.prod_state[i] = 0;
+                }
+            }
+        }
+    }
+
     fn tick(&mut self, dt: f32) {
         if self.phase == 2 {
             return;
@@ -2263,6 +2407,7 @@ impl Sim {
         self.sim_ms += (dt * 1000.0) as f64;
         self.brass += self.city[1] as f32 * 0.60 * dt;
         self.ingots += self.city[0] as f32 * 0.30 * dt;
+        self.prod_step(dt);
 
         if self.phase == 0 {
             self.countdown -= dt;
@@ -3422,6 +3567,127 @@ pub extern "C" fn sim_preview_cell(index: u32, axis: u32) -> i32 {
         }
         let (x, z) = s.preview_cells[i];
         if axis == 1 { z as i32 } else { x as i32 }
+    })
+}
+
+#[no_mangle]
+static PROD_NAMES: [&str; 6] = [
+    "Mine",
+    "Power Plant",
+    "Factory",
+    "Storage",
+    "Repair Depot",
+    "Research Lab",
+];
+
+#[no_mangle]
+pub extern "C" fn sim_prod_count() -> u32 {
+    6
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_name_len(i: u32) -> u32 {
+    if i >= 6 {
+        return 0;
+    }
+    PROD_NAMES[i as usize].len() as u32
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_name_ptr(i: u32) -> *const u8 {
+    if i >= 6 {
+        return std::ptr::null();
+    }
+    PROD_NAMES[i as usize].as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_info(i: u32, field: u32) -> f32 {
+    with_sim(|s| {
+        let i = i as usize;
+        if i >= 6 {
+            return -1.0;
+        }
+        match field {
+            0 => s.prod_level[i] as f32,
+            1 => s.prod_state[i] as f32,
+            2 => s.prod_workers[i] as f32,
+            3 => s.prod_ore,
+            4 => s.prod_energy,
+            5 => s.prod_goods,
+            6 => s.prod_research,
+            7 => s.prod_damage[i],
+            8 => s.prod_cap(),
+            9 => s.prod_link_cap(),
+            10 => s.prod_reserved,
+            _ => -1.0,
+        }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_build(i: u32) -> i32 {
+    with_sim(|s| s.prod_build(i as usize))
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_worker(i: u32, n: u32) -> i32 {
+    with_sim(|s| {
+        let i = i as usize;
+        if i >= 6 {
+            return -1;
+        }
+        if n > s.prod_level[i] as u32 * 2 {
+            return -2;
+        }
+        s.prod_workers[i] = n as u8;
+        0
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_damage(i: u32, amount: f32) -> i32 {
+    with_sim(|s| {
+        let i = i as usize;
+        if i >= 6 {
+            return -1;
+        }
+        s.prod_damage[i] = (s.prod_damage[i] + amount).max(0.0);
+        0
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_repair(i: u32) -> i32 {
+    with_sim(|s| {
+        let i = i as usize;
+        if i >= 6 {
+            return -1;
+        }
+        if s.prod_reserved < 4.0 {
+            return -2;
+        }
+        s.prod_reserved -= 4.0;
+        s.prod_damage[i] = 0.0;
+        0
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_collect() -> f32 {
+    with_sim(|s| {
+        let amount = s.prod_goods;
+        s.prod_goods = 0.0;
+        s.brass += amount;
+        amount
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_prod_step(ms: u32) -> i32 {
+    with_sim(|s| {
+        s.prod_step(ms as f32 / 1000.0);
+        0
     })
 }
 
