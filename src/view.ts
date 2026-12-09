@@ -43,9 +43,6 @@ const FAR_LIFT = 4.0;
 const FAR_SHOULDER = 0.6;
 // The footprint of the play area: the field holds its lowest level inside this
 // rectangle and around a two metre margin, then rises with distance.
-const PLAY_X0 = -21;
-const PLAY_X1 = 22;
-const PLAY_Z0 = -20;
 const PLAY_Z1 = 16;
 // Every cell's face runs down to this plane, so a step above its neighbour shows a
 // wall instead of a gap. It is below every cell, and below the board.
