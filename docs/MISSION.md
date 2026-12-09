@@ -28,6 +28,8 @@ The 6.0 interview is complete. All 100 answers are in `docs/QUESTIONS-6.0.md` an
 - The city, marsh, line and track are world tiles.
 - The production build succeeds.
 - CI has passed `check` and `deploy` on the public repo.
+- CI run 48257111683 deployed commit ff5de1b. The page is `https://alacripose.github.io/brass-meridian/`.
+- A browser drove the live page at 1280 wide and at 390 wide. Captures are in `reports/`.
 - Survey validation refuses a sealed, over-budget, or anonymous file.
 - A version 4 save from the 0.3 wasm still loads.
 - The gate checks prose, ledgers, tickets, progress, ABI, receipts, and secrets.

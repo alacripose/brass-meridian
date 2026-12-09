@@ -4,3 +4,4 @@
 {"seq":4,"at":"2026-12-09T07:20:00.000Z","ticket":"T-0016","claim":"The HUD paints from the published popit-shell theme, not a local copy.","ev":"artifacts/receipts/contour.json","ok":true,"fixes":"artifacts/receipts/phase-08-failures.json"}
 {"seq":5,"at":"2026-12-09T07:20:00.000Z","ticket":"T-0016","claim":"The refusal doc quotes the checker's 18, 3 and 12 limits, not the retired 24 and 18.","ev":"docs/REFUSALS.md","ok":true}
 {"seq":6,"at":"2026-12-09T07:20:00.000Z","ticket":"T-0016","claim":"A refused act names no fault: the short resource goes dark and the plot turns red.","ev":"src/ui.ts","ok":true}
+{"seq":7,"at":"2026-12-09T08:12:00.000Z","ticket":"T-0019","claim":"A refused act names its reason, as contract section 11.5 requires.","ev":"reports/live-phone-refuse.png","ok":true,"fixes":"ledger/improvements/phase-08.jsonl:6"}

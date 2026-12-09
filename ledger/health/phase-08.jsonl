@@ -2,3 +2,4 @@
 {"seq":2,"at":"2026-12-09T07:20:00.000Z","ticket":"T-0016","claim":"The gate passes 48 checks with the world tiles and the family shell.","ev":"artifacts/receipts/gate.json","ok":true}
 {"seq":3,"at":"2026-12-09T07:31:00.000Z","ticket":"T-0016","claim":"A kit session receipt holds 16 reads and the write of itself, each with a digest.","ev":"artifacts/receipts/devkit-session.json","ok":true}
 {"seq":4,"at":"2026-12-09T08:10:00.000Z","ticket":"T-0016","claim":"All 31 changed text files went through the kit write path with the same bytes.","ev":"artifacts/receipts/devkit-session.json","ok":true,"fixes":"ledger/health/phase-08.jsonl:3"}
+{"seq":5,"at":"2026-12-09T08:12:00.000Z","ticket":"T-0019","claim":"CI run 48257111683 passed every step and deployed commit ff5de1b to Pages.","ev":"artifacts/receipts/publish.json","ok":true}

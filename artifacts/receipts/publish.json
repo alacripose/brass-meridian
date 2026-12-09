@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "kind": "publish",
+  "at": "2026-12-09T08:12:00.000Z",
+  "address": "https://alacripose.github.io/brass-meridian/",
+  "workflow": ".github/workflows/ci.yml",
+  "run": "48257111683",
+  "commit": "ff5de1b",
+  "http": { "page": 200, "wasm": 200 },
+  "asset": "assets/index-Ncg6ZfcJ.js",
+  "checks": [
+    "secrets",
+    "wasm",
+    "test:rust",
+    "test",
+    "build",
+    "probe",
+    "scope",
+    "status",
+    "scan",
+    "ledger",
+    "gate"
+  ],
+  "gate": "48/48",
+  "ledger": "LEDGER-PASS rows=227 files=35",
+  "browser": {
+    "url": "https://alacripose.github.io/brass-meridian/",
+    "title": "Brass Meridian",
+    "contour": "data-contour-frame=popit, 19 contour cards",
+    "desktop": "1280x800",
+    "phone": "390x720",
+    "tap": "A canvas tap on a city tile reached the tile handler and was refused.",
+    "refusal": "class=stat brass short, colour rgb(201,116,74), reason 'Brass is short.'"
+  },
+  "captures": [
+    "reports/live-desktop-load.png",
+    "reports/live-desktop-field.png",
+    "reports/live-desktop-refuse.png",
+    "reports/live-phone-load.png",
+    "reports/live-phone-refuse.png"
+  ],
+  "boundary": "The browser panel keeps a 1280 by 720 window, so the phone frames show a 390 wide page inside that window. The taps are dispatched pointer events on the canvas, because the field is drawn on a canvas and has no DOM target.",
+  "signature": "none. This session did not sign, and claims no dual signature."
+}

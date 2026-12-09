@@ -1,3 +1,4 @@
 {"seq":1,"at":"2026-11-19T23:18:00.000Z","ticket":"T-0016","claim":"The headless probe passes 123 checks, including chunk identity, ladder rings and skirts.","ev":"artifacts/receipts/probe.json","ok":true}
 {"seq":2,"at":"2026-12-09T07:20:00.000Z","ticket":"T-0016","claim":"The real wasm probe passes 123 checks after the pinned rebuild.","ev":"artifacts/receipts/probe.json","ok":true,"fixes":"ledger/probes/phase-07.jsonl:4"}
 {"seq":3,"at":"2026-12-09T08:10:00.000Z","ticket":"T-0016","claim":"Desktop captures show the dark counter, the red plot and a refused act with no text.","ev":"reports/bm-brass-short-magnified2.png","ok":true}
+{"seq":4,"at":"2026-12-09T08:12:00.000Z","ticket":"T-0019","claim":"The live page at both widths shows the dark counter and the reason line.","ev":"reports/live-desktop-refuse.png","ok":true}
