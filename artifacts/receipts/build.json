@@ -1,8 +1,8 @@
 {
   "ok": true,
   "kind": "production-build",
-  "at": "2026-11-19T23:23:35.048Z",
-  "ms": 1076,
+  "at": "2026-12-09T06:54:24.628Z",
+  "ms": 842,
   "files": [
     {
       "file": "dist/index.html",
@@ -10,7 +10,7 @@
     },
     {
       "file": "dist/brass_core.wasm",
-      "bytes": 91899
+      "bytes": 91918
     }
   ]
 }
