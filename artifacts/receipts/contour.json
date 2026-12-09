@@ -1,0 +1,20 @@
+{
+  "kind": "vendor-receipt",
+  "source": "popit-shell",
+  "revision": "d02acf3466db",
+  "note": "The roster pin, not HEAD. The manifest's source field was removed because the delivery scan refuses a machine path.",
+  "files": [
+    {
+      "path": "public/contour.js",
+      "origin": "docs/contour.js",
+      "sha256": "6d3ffd9ab886389ef1cd38add1e5679677e45bae5d9655345fb1cad115e3f156",
+      "changed": false
+    },
+    {
+      "path": "public/contour.json",
+      "origin": "docs/contour.json",
+      "sha256": "4626757dcb3e4e5e25075f6f24da55da414876e912478aca7b21fa490288abff",
+      "changed": true
+    }
+  ]
+}

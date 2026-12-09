@@ -419,7 +419,7 @@ export class Battlefield {
       built.group.position.set(-18.8, 0, -9.5 + i * 5);
       const pips = this.addPips(built.group, 3);
       built.group.userData.tile = `city:${i}`;
-      this.scene.add(built.group);
+      this.tileGroup.add(built.group);
       this.city.push(built);
       this.tiles.push({ id: `city:${i}`, kind: "city", index: i, group: built.group, lamp: built.lamp, pips });
     }
@@ -990,6 +990,10 @@ export class Battlefield {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
+    // The raycast reads world matrices, and a paused tab renders no frame to build
+    // them. Build the camera and the group first, so a tap lands on what it points at.
+    this.camera.updateMatrixWorld();
+    this.tileGroup.updateMatrixWorld(true);
     this.raycaster.setFromCamera(ndc, this.camera);
     const hits = this.raycaster.intersectObjects(this.tileGroup.children, true);
     for (const hit of hits) {
@@ -1009,6 +1013,7 @@ export class Battlefield {
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
+    this.camera.updateMatrixWorld();
     this.raycaster.setFromCamera(ndc, this.camera);
     const hit = new THREE.Vector3();
     if (!this.raycaster.ray.intersectPlane(this.plane, hit)) return null;

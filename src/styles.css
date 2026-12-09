@@ -633,7 +633,7 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-height: 168px;
+  min-height: 120px;
   padding: 12px;
   border: 1px solid var(--line-soft);
   border-radius: 16px;
