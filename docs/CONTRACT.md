@@ -67,6 +67,12 @@ So the census, the tier ladder and the coarse mesh are the Rust files. `crates/v
 
 A machine without the family checkout skips the build and keeps the committed module. CI has no family tree, so it uses the module in the repository.
 
+**State of the field, 2026-12-09.** The far field is drawn at the heights the family
+mesher reports, tone-banded in eight steps from 8 m to 32 m. Its step face does
+not read as a wall at 1280 wide: the field reads by tone, not by wall. No frame
+measures the smallest step that shows at any zoom; the 6 m median neighbour step
+draws about 86 px of face at zoom 1.00 by geometry, and no such face is seen.
+
 ## What crosses the boundary
 
 - The quad stream crosses. Each quad is seven floats: face, slice, `u`, `v`, extent `u`, extent `v` and material.
