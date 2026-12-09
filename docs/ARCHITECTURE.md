@@ -171,7 +171,7 @@ The build is one JavaScript chunk of about 648 KB, or 167 KB gzipped. It is not 
 
 ## Verification
 
-- `cargo test` covers the core with 35 tests.
-- `npm test` loads the real wasm and runs 33 bridge tests.
+- `cargo test` covers the core with 40 tests.
+- `npm test` loads the real wasm and runs 36 bridge tests.
 - `npm run probe` runs 123 checks for routes, waves, contracts, marsh, line, survey, seeds, clock, seasons, seam walking, chunks, LOD, determinism, and saves.
 - `npm run gate` checks prose, ledgers, tickets, progress, ABI, receipts, and secrets.

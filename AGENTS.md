@@ -115,7 +115,7 @@ Rotate by phase so old files stay small. Keep one claim per row.
 
 Every player-facing line and every doc sentence must be readable at a glance.
 
-The limit is 24 words per sentence, 3 sentences per paragraph, and 18 words per UI string.
+The limit is 18 words per sentence, 3 sentences per paragraph, and 12 words per UI string.
 
 `tools/prose.mjs` enforces this and bans filler words. Full rule: `docs/PROSE.md`.
 

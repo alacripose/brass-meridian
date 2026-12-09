@@ -4,9 +4,11 @@ This file is the resume point after a Freebuff pause. Update it before a long br
 
 ## State
 
-Last update: 2026-11-19.
+Last update: 2026-12-09.
 
 The vertical slice and the 0.3 frontier cut are built and tagged. The 0.4 systems are built, and the named sub-seeds and 1:8 clock are live.
+
+The cube-sphere, four seasons, seam walking, chunks and the LOD ladder are live.
 
 The `v0.4.0` tag and release receipt are still owed. Do not tag until the worktree is clean.
 
@@ -27,7 +29,7 @@ The 6.0 interview is complete. All 100 answers are in `docs/QUESTIONS-6.0.md` an
 
 ## Next 120 minutes
 
-1. Land T-0016: cube-sphere faces, four seasons, streaming and the format 8 save.
+1. Keep the city, marsh, line and track as world tiles, not sheet controls.
 2. Build the 34 point loadout with the six Axis star tags.
 3. Tag `v0.4.0` only after the tree is clean and CI is green.
 4. Then start T-0017, production cells and seven resources.
@@ -45,7 +47,7 @@ Order matters. Each phase needs a save migration and a proof before the next one
 
 - The measured 6.0 inventory is 5.4%, not a completion promise.
 - Region zoom is a 6.0 gate and is not built.
-- The planet, cube-sphere and voxel LOD are not built.
+- Voxel LOD is not built. The cube-sphere and the chunk LOD ladder are.
 - Expedition tracks are not seeded and loadouts are not limited.
 - Survey maps have a cell budget, not a measured spawn budget.
 - The owner saw the game on a phone, but no 60 fps receipt exists.

@@ -5,9 +5,9 @@ The owner asked for prose that a person can read in two seconds. We made that ch
 ## Rule
 
 - One sentence carries one idea.
-- A sentence is at most 24 words.
+- A sentence is at most 18 words.
 - A prose paragraph is at most 3 sentences.
-- A UI string is at most 18 words and 92 characters.
+- A UI string is at most 12 words and 56 characters.
 - Filler words are banned.
 
 The checker is `tools/prose.mjs`. The gate runs it over every doc and over `src/copy.ts`.
@@ -22,7 +22,7 @@ YAML front matter is skipped.
 
 ## Why these limits
 
-24 words is roughly one breath. Three sentences is one small paragraph. 18 words fits a phone button or a toast.
+18 words is roughly one breath. Three sentences is one small paragraph. 12 words fits a phone button or a toast.
 
 The numbers are deliberately tight. A longer sentence usually hides two claims.
 
