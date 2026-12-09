@@ -1,4 +1,4 @@
-import { CONTRACTS, COPY, DISTRICTS, ENEMIES, TOWERS } from "./copy";
+import { CONTRACTS, COPY, DISTRICTS, TOWERS } from "./copy";
 import { exampleMap, loadMapMeta, MAP_BUDGET } from "./map";
 import type { ClockView, Snapshot } from "./sim";
 
@@ -36,7 +36,9 @@ export type HudActions = {
   onRestoreMap: () => void;
 };
 
-type SheetKind = "build" | "tower" | "map" | "intel";
+// Popit is contextual tools for a selected subject. The only subjects are a tower
+// and the survey post, so there are two sheets and no dock.
+type SheetKind = "tower" | "map";
 
 const money = (n: number) => Math.floor(Math.max(0, n)).toLocaleString("en-US");
 
@@ -124,18 +126,6 @@ export class Hud {
       <div class="placement" data-contour="card" hidden>
         <span data-k="placementText"></span>
         <button type="button" class="tiny" data-contour="card" data-act="cancelBuild">${COPY.cancel}</button>
-      </div>
-
-      <div class="dock" role="tablist" aria-label="${COPY.build}">
-        <button type="button" class="dock-btn" data-contour="card" data-act="tab-build" aria-pressed="false">
-          <i class="dock-mark build" aria-hidden="true"></i><span>${COPY.build}</span>
-        </button>
-        <button type="button" class="dock-btn" data-contour="card" data-act="tab-map" aria-pressed="false">
-          <i class="dock-mark map" aria-hidden="true"></i><span>${COPY.map}</span>
-        </button>
-        <button type="button" class="dock-btn" data-contour="card" data-act="tab-intel" aria-pressed="false">
-          <i class="dock-mark intel" aria-hidden="true"></i><span>${COPY.intel}</span>
-        </button>
       </div>
 
       <section class="sheet" data-contour="card" hidden aria-label="${COPY.build}">
@@ -238,18 +228,6 @@ export class Hud {
       case "close":
         this.closeSheet();
         break;
-      case "tab-build":
-        this.openSheet("build");
-        break;
-      case "tab-map":
-        this.openSheet("map");
-        break;
-      case "tab-intel":
-        this.openSheet("intel");
-        break;
-      case "build":
-        this.actions.onBuild(kind);
-        break;
       case "upgrade":
         this.actions.onUpgrade();
         break;
@@ -281,7 +259,7 @@ export class Hud {
           window.clearTimeout(this.resetTimer);
           this.resetTimer = window.setTimeout(() => {
             this.resetArmed = false;
-            if (this.sheetKind === "intel") this.renderSheet();
+            if (this.sheetKind === "map") this.renderSheet();
           }, 2600);
         } else {
           this.resetArmed = false;
@@ -312,23 +290,11 @@ export class Hud {
     }
   }
 
-  private setSheetTab(kind: SheetKind | null) {
-    for (const [act, tab] of [
-      ["tab-build", "build"],
-      ["tab-map", "map"],
-      ["tab-intel", "intel"],
-    ] as const) {
-      const button = this.root.querySelector<HTMLElement>(`[data-act="${act}"]`);
-      if (button) button.setAttribute("aria-pressed", String(kind === tab));
-    }
-  }
-
   openSheet(kind: SheetKind, selected = -1): void {
     this.sheetKind = kind;
     this.selected = selected;
     this.sheet.hidden = false;
     this.renderSheet();
-    this.setSheetTab(kind);
     requestAnimationFrame(() => this.sheet.classList.add("open"));
   }
 
@@ -339,7 +305,6 @@ export class Hud {
   closeSheet(): void {
     this.sheet.classList.remove("open");
     this.sheetKind = null;
-    this.setSheetTab(null);
     window.setTimeout(() => {
       if (!this.sheet.classList.contains("open")) this.sheet.hidden = true;
     }, 180);
@@ -442,37 +407,11 @@ export class Hud {
       }
     }
     const sheetLabel =
-      this.sheetKind === "build"
-        ? COPY.build
-        : this.sheetKind === "map"
-          ? COPY.frontier
-          : this.sheetKind === "intel"
-            ? COPY.intel
-            : TOWERS[snap.towers[this.selected].kind].name;
+      this.sheetKind === "map" ? COPY.survey : TOWERS[snap.towers[this.selected].kind].name;
     this.sheetTitle.textContent = sheetLabel;
     this.sheet.setAttribute("aria-label", sheetLabel);
-    this.sheetBody.innerHTML =
-      this.sheetKind === "build"
-        ? this.buildSheet()
-        : this.sheetKind === "map"
-          ? this.mapSheet(snap)
-          : this.sheetKind === "intel"
-            ? this.intelSheet(snap)
-            : this.towerSheet(snap);
+    this.sheetBody.innerHTML = this.sheetKind === "map" ? this.mapSheet(snap) : this.towerSheet(snap);
     this.refreshButtons();
-  }
-
-  private buildSheet(): string {
-    return `<div class="cards">${TOWERS.map((tower, kind) => {
-      const cost = Math.round(this.model.towerCost(kind));
-      return `<article class="card" data-contour="card">
-        <div class="card-top"><span class="tag">${tower.tag}</span><span class="cost">${money(cost)}<i class="brass-dot" aria-hidden="true"></i></span></div>
-        <h3>${tower.name}</h3>
-        <button type="button" class="primary" data-contour="card" data-act="build" data-kind="${kind}">
-          ${COPY.place} · ${money(cost)}
-        </button>
-      </article>`;
-    }).join("")}</div>`;
   }
 
   private towerSheet(snap: Snapshot): string {
@@ -556,33 +495,4 @@ export class Hud {
     </section>`;
   }
 
-  private intelSheet(snap: Snapshot): string {
-    const rows = ENEMIES.map((enemy, kind) => {
-      const count = this.model.previewCount(kind);
-      if (count === 0) return "";
-      return `<li><span class="enemy-dot" data-kind="${kind}"></span><b>${enemy.name}</b> × ${count}</li>`;
-    }).join("");
-    const repair = Math.round(this.model.repairCost());
-    const full = snap.core >= snap.coreMax;
-    return `
-      <div class="intel-grid">
-        <section data-contour="card">
-          <span class="eyebrow">${COPY.incoming}</span>
-          <ul class="enemy-list">${rows || `<li><b>${COPY.waveReport}</b></li>`}</ul>
-        </section>
-        <section class="report" data-contour="card">
-          <div><span>${COPY.wave}</span><b>${snap.wave}</b></div>
-          <div><span>${COPY.kills}</span><b>${snap.kills}</b></div>
-          <div><span>${COPY.score}</span><b>${money(snap.score)}</b></div>
-        </section>
-      </div>
-      <div class="row-actions wrap">
-        <button type="button" class="primary" data-contour="card" data-act="repair" ${full ? 'data-maxed="1"' : `data-need-brass="${repair}"`} ${full ? "disabled" : ""}>
-          ${full ? COPY.repairFull : `${COPY.repair} · ${money(repair)}`}
-        </button>
-        <button type="button" class="ghost" data-contour="card" data-act="save">${COPY.save}</button>
-        <button type="button" class="ghost" data-contour="card" data-act="sound">${COPY.sound}: ${this.root.querySelector<HTMLElement>('[data-k="sound"]')?.dataset.on === "true" ? "on" : "off"}</button>
-        <button type="button" class="ghost danger" data-contour="card" data-act="reset">${COPY.reset}</button>
-      </div>`;
-  }
 }

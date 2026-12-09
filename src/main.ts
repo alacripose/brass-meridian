@@ -136,10 +136,6 @@ function onTap(cell: Cell) {
     return;
   }
   state.selected = -1;
-  if (cell.gx === 0 && cell.gz === 6) {
-    hud.openSheet("intel");
-    return;
-  }
   if (sim.cellState(cell.gx, cell.gz) === 0) walkSeat(cell);
 }
 
@@ -148,6 +144,21 @@ function onTile(id: string) {
   if (!state.started) return;
   const [kind, raw] = id.split(":");
   const index = Number(raw);
+  if (kind === "yard") {
+    startBuild(index);
+    return;
+  }
+  if (kind === "repair") {
+    const code = sim.repair();
+    if (code === 0) audio.upgrade();
+    else if (code === -3) refuse(COPY.reasonBrass, "brass");
+    else if (code === -4) refuse(COPY.reasonFull);
+    return;
+  }
+  if (kind === "survey") {
+    hud.openSheet("map");
+    return;
+  }
   if (kind === "city") {
     const code = sim.buildCity(index);
     if (code === 0) audio.upgrade();

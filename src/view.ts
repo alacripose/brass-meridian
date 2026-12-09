@@ -17,7 +17,7 @@ export type ViewOptions = {
 
 // A world tile is a mechanic the player meets on the ground. It is not a menu
 // entry: the player taps the thing itself, and the thing shows its own state.
-export type TileKind = "city" | "marsh" | "line" | "track";
+export type TileKind = "city" | "marsh" | "line" | "track" | "yard" | "repair" | "survey";
 
 export type Tile = {
   id: string;
@@ -89,6 +89,8 @@ export class Battlefield {
   private pinchDist = 0;
   private readonly chunkGroup = new THREE.Group();
   private chunkSig = "";
+  private scoreTex?: THREE.CanvasTexture;
+  private scoreShown = -1;
   private readonly towerGroup = new THREE.Group();
   private readonly enemyGroup = new THREE.Group();
   private readonly fxGroup = new THREE.Group();
@@ -550,6 +552,150 @@ export class Battlefield {
       this.tileGroup.add(group);
       this.tiles.push({ id: `track:${i}`, kind: "track", index: i, group, lamp, pips: [] });
     }
+
+    // The yard is where a tower is chosen. It stands in the world, on the west
+    // edge, so the build choice is a thing the player walks up to and taps.
+    for (let kind = 0; kind < 4; kind++) {
+      const group = this.yardPost(kind);
+      group.position.set(-18.8, 0, -6 + kind * 4);
+      const lamp = group.userData.lamp as THREE.MeshStandardMaterial;
+      group.userData.tile = `yard:${kind}`;
+      this.tileGroup.add(group);
+      this.tiles.push({ id: `yard:${kind}`, kind: "yard", index: kind, group, lamp, pips: [] });
+    }
+
+    const repair = this.mendPost();
+    repair.position.set(-18.8, 0, 10);
+    repair.userData.tile = "repair:0";
+    this.tileGroup.add(repair);
+    this.tiles.push({
+      id: "repair:0",
+      kind: "repair",
+      index: 0,
+      group: repair,
+      lamp: repair.userData.lamp as THREE.MeshStandardMaterial,
+      pips: [],
+    });
+
+    const survey = this.surveyPost();
+    survey.position.set(-18.8, 0, -10);
+    survey.userData.tile = "survey:0";
+    this.tileGroup.add(survey);
+    this.tiles.push({
+      id: "survey:0",
+      kind: "survey",
+      index: 0,
+      group: survey,
+      lamp: survey.userData.lamp as THREE.MeshStandardMaterial,
+      pips: [],
+    });
+
+    this.buildScorePlate();
+  }
+
+  // A tower mark in the yard: the silhouette of the thing it builds.
+  private yardPost(kind: number): THREE.Group {
+    const group = new THREE.Group();
+    const tints = [COL.lime, COL.brass, COL.teal, COL.ivory];
+    const tint = tints[kind] ?? COL.brass;
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.85, 1.05, 0.22, 8),
+      new THREE.MeshStandardMaterial({ color: 0x1b2a2b, roughness: 0.9 }),
+    );
+    base.position.y = 0.11;
+    base.castShadow = true;
+    group.add(base);
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34, 0.5, 1.5 + kind * 0.12, 6),
+      new THREE.MeshStandardMaterial({ color: tint, roughness: 0.55, metalness: 0.35 }),
+    );
+    body.position.y = 0.95 + kind * 0.06;
+    body.castShadow = true;
+    group.add(body);
+    const lamp = new THREE.MeshStandardMaterial({ color: tint, emissive: tint, emissiveIntensity: 0.9 });
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), lamp);
+    cap.position.y = 1.78 + kind * 0.12;
+    group.add(cap);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private mendPost(): THREE.Group {
+    const group = new THREE.Group();
+    const stone = new THREE.MeshStandardMaterial({ color: 0x2a3a3a, roughness: 0.9 });
+    const block = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), stone);
+    block.position.y = 0.45;
+    block.castShadow = true;
+    group.add(block);
+    const lamp = new THREE.MeshStandardMaterial({ color: COL.lime, emissive: COL.lime, emissiveIntensity: 0.8 });
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.16, 0.16), lamp);
+    cross.position.y = 1.05;
+    group.add(cross);
+    const up = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.9), lamp);
+    up.position.y = 1.05;
+    group.add(up);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private surveyPost(): THREE.Group {
+    const group = new THREE.Group();
+    const wood = new THREE.MeshStandardMaterial({ color: 0x4a3a2a, roughness: 0.95 });
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.9, 0.22), wood);
+    post.position.y = 0.95;
+    post.castShadow = true;
+    group.add(post);
+    const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 0.08), wood);
+    board.position.set(0, 1.7, 0.06);
+    board.castShadow = true;
+    group.add(board);
+    const lamp = new THREE.MeshStandardMaterial({ color: COL.ivory, emissive: COL.ivory, emissiveIntensity: 0.5 });
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.02), lamp);
+    mark.position.set(0, 1.8, 0.12);
+    group.add(mark);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  // The score is a world object. It stands on the south trim and reads the number.
+  private buildScorePlate() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 128;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(7.2, 1.8),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+    );
+    plate.rotation.x = -Math.PI / 2;
+    plate.position.set(6, 0.34, -13.2);
+    this.scene.add(plate);
+    this.scoreTex = tex;
+    this.scoreShown = -1;
+  }
+
+  private drawScore(score: number) {
+    const tex = this.scoreTex;
+    if (!tex) return;
+    const canvas = tex.image as HTMLCanvasElement;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(8,18,20,0.82)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#d9a85f";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+    ctx.fillStyle = "#d9a85f";
+    ctx.font = "600 34px ui-sans-serif, system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("SCORE", 28, 78);
+    ctx.fillStyle = "#f1e6cf";
+    ctx.font = "700 62px ui-sans-serif, system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(String(Math.round(score)), canvas.width - 28, 88);
+    tex.needsUpdate = true;
   }
 
   private marshSluice(): THREE.Group {
@@ -1380,6 +1526,10 @@ export class Battlefield {
     const snap = options.snapshot;
     this.applySeason(Math.round(snap.world.season));
     this.applyChunks(snap);
+    if (snap.score !== this.scoreShown) {
+      this.scoreShown = snap.score;
+      this.drawScore(snap.score);
+    }
 
     const sig = snap.towers.map((t) => `${t.id}.${t.kind}.${t.level}`).join("|");
     if (sig !== this.towerSig.value) {

@@ -163,4 +163,5 @@ export const COPY = {
   reasonLimit: "Every plot is used.",
   reasonEmpty: "The buffer is empty.",
   reasonConvoy: "A convoy is already out.",
+  reasonFull: "The core is whole.",
 } as const;

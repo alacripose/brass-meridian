@@ -76,3 +76,25 @@ The canvas reports the count in `data-far` and the cell count in `data-cells`.
 The project keeps its own name. The repo, the package, the module, the page title, the workflow and the deploy path stay Brass Meridian.
 
 The document governs the world, so its words are read inside the game. The title a player reads on the start card is Confluent Dreams. `contract/MANIFEST.json` records that reading under `name_reading`.
+
+## The interface sweep
+
+The sweep moved the world features out of chrome and into the world. Each control plane now has one owner.
+
+Before:
+
+- A dock held Build, Map and Intel. Three buttons owned three planes.
+- The Build sheet listed four tower cards with a price and a place button.
+- The Intel sheet held the incoming list, the wave report, the score, repair, save and reset.
+- The Map sheet held the expeditions, the survey boards and the survey textarea.
+- The score sat in the top bar as a number.
+
+After:
+
+- The yard stands on the west edge. Four tower marks show the silhouette and the lamp of each tower. A tap starts a placement.
+- The mend post stands south of the yard. A tap repairs the core, or names why not.
+- The survey post stands north of the yard. A tap opens the one sheet that remains: the survey and the expeditions for the post.
+- The score is a plate in the world, on the north trim. It reads the number and it changes as the run scores.
+- The dock is gone. The top bar keeps the counters, the core bar and the system controls.
+
+The tower sheet stays. It is Popit: tools for the subject under the tap, and it says so at its head.
