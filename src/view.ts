@@ -37,7 +37,16 @@ const FAR_ROOF = 32;
 // Declared vertical exaggeration, caller only, and reported as `data-lift`. The
 // family's own steps are one metre at an eight-metre cell, which is a few pixels
 // at this camera; the mesher's numbers are not changed.
-const FAR_LIFT = 1.6;
+const FAR_LIFT = 4.0;
+// Metres a far cell may rise per metre of distance beyond the shoulder, so the
+// field does not stand as a wall beside the board.
+const FAR_SHOULDER = 0.6;
+// The footprint of the play area: the field holds its lowest level inside this
+// rectangle and around a two metre margin, then rises with distance.
+const PLAY_X0 = -21;
+const PLAY_X1 = 22;
+const PLAY_Z0 = -20;
+const PLAY_Z1 = 16;
 // Every cell's face runs down to this plane, so a step above its neighbour shows a
 // wall instead of a gap. It is below every cell, and below the board.
 const FAR_FLOOR = -14;
@@ -430,10 +439,10 @@ export class Battlefield {
     if (this.farFloor) return;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(64, 64),
-      new THREE.MeshBasicMaterial({ color: 0x1b2422 }),
+      new THREE.MeshBasicMaterial({ color: 0x2a2a23 }),
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.4;
+    floor.position.y = -0.2;
     this.farFloor = floor;
     this.chunkGroup.add(floor);
   }
@@ -489,7 +498,15 @@ export class Battlefield {
     // cell's own height; nothing is randomised.
     const tone = (y: number) => Math.round(Math.max(0, Math.min(1, (y - FAR_DATUM) / (FAR_ROOF - FAR_DATUM))) * 8) / 8;
     // The face of a step is clearly darker than its top, so the height is visible.
-    const skirtTone = (t: number) => t * 0.45;
+    const skirtTone = (t: number) => t * 0.25;
+    // Distance from the play area sets how high a cell may stand, so the field rises
+    // outward from the board instead of walling it in.
+    const shoulderAt = (x: number, z: number) => {
+      const dx = Math.max(PLAY_X0 - x, 0, x - PLAY_X1);
+      const dz = Math.max(PLAY_Z0 - z, 0, z - PLAY_Z1);
+      return FAR_DATUM + Math.max(0, Math.hypot(dx, dz) - 2) * FAR_SHOULDER;
+    };
+    this.canvas.dataset.shoulder = FAR_SHOULDER.toFixed(2);
     for (let i = 0; i < count; i++) {
       const o = i * QUAD_FLOATS;
       const face = quads[o];
@@ -502,12 +519,12 @@ export class Battlefield {
       // The walls and the undersides are the family's own quads; they are not
       // drawn here because this camera never looks up at them.
       if (face === 3) {
-        const y = slice;
-        const t = tone(y);
         const x0 = ox + u;
         const x1 = ox + u + w;
         const z0 = oz + v;
         const z1 = oz + v + h;
+        const y = Math.min(slice, shoulderAt((x0 + x1) / 2, (z0 + z1) / 2));
+        const t = tone(y);
         push(x0, y, z0, t);
         push(x1, y, z0, t);
         push(x1, y, z1, t);
