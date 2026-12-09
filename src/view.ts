@@ -444,7 +444,9 @@ export class Battlefield {
       new THREE.MeshBasicMaterial({ color: 0x2a2a23 }),
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.2;
+    // Below the plate, so it can never win against the board and only shows in the
+    // band the field leaves empty.
+    floor.position.y = -1.25;
     floor.name = "far-floor";
     this.farFloor = floor;
     this.chunkGroup.add(floor);
@@ -529,7 +531,9 @@ export class Battlefield {
         // The ground between the camera and the board belongs to the board: a cell
         // on the camera side of the plate, inside the near margin, is not drawn.
         if (z0 >= PLAY_Z1 - 0.01 && z0 < PLAY_Z1 + 16) continue;
-        const y = Math.min(slice, shoulderAt((x0 + x1) / 2, (z0 + z1) / 2));
+        // Beyond that margin the camera-side ground is drawn at the board level and
+        // never above it, so it cannot rise over the plate.
+        const y = z0 >= PLAY_Z1 - 0.01 ? FAR_DATUM : Math.min(slice, shoulderAt((x0 + x1) / 2, (z0 + z1) / 2));
         const t = tone(y);
         push(x0, y, z0, t);
         push(x1, y, z0, t);
@@ -603,7 +607,7 @@ export class Battlefield {
     const h = this.canvas.clientHeight || 800;
     const at = (px: number, py: number) => {
       ray.setFromCamera(new THREE.Vector2((px / w) * 2 - 1, -(py / h) * 2 + 1), this.camera);
-      const hit = ray.intersectObjects(this.scene.children, true)[0];
+      const hit = ray.intersectObjects(this.scene.children, true).find((h) => (h.object as THREE.Mesh).isMesh);
       if (!hit) return "none";
       const name = hit.object.name || hit.object.type;
       return `${name}@y${hit.point.y.toFixed(1)}`;
