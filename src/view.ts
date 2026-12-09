@@ -417,13 +417,17 @@ export class Battlefield {
     const position: number[] = [];
     const color: number[] = [];
     const tints: Array<[number, number, number]> = [
-      [0.26, 0.42, 0.4],
-      [0.34, 0.44, 0.38],
-      [0.22, 0.3, 0.38],
+      [0.17, 0.25, 0.2],
+      [0.24, 0.24, 0.16],
+      [0.13, 0.16, 0.22],
     ];
+    // Distance keeps its colour: the fog would wash the far rungs to one pale sheet.
+    const fogged = false;
+    // `?fardebug` paints the far field magenta, so a frame says which pixels it owns.
+    const debugTint = typeof location !== "undefined" && location.search.includes("fardebug");
     // Height on the field is what the eye reads as a step: the family's own
     // census height lifts a cell's colour, cell by cell.
-    const lift = (y: number) => Math.min(0.35, Math.max(0, (y - drop) / 40));
+    const lift = (y: number) => Math.min(0.18, Math.max(0, (y - drop) / 60));
     const base = tints[Math.max(0, Math.min(2, tier - 5))];
     const step = SUBVOXEL_M;
     // The far field's own column starts at its chunk floor; the drop puts the
@@ -446,6 +450,10 @@ export class Battlefield {
     const drop = this.farDrop;
     const push = (x: number, y: number, z: number) => {
       position.push(x, y - drop, z);
+      if (debugTint) {
+        color.push(1, 0, 1);
+        return;
+      }
       const k = lift(y);
       color.push(base[0] + k, base[1] + k, base[2] + k);
     };
@@ -480,9 +488,15 @@ export class Battlefield {
       new THREE.MeshBasicMaterial({
         vertexColors: true,
         side: THREE.DoubleSide,
+        fog: fogged,
       }),
     );
     this.chunkGroup.add(mesh);
+    const sphere = mesh.geometry.boundingSphere;
+    if (sphere) {
+      const d = sphere.center.distanceTo(this.camera.position) - sphere.radius;
+      this.canvas.dataset.farNear = String(Math.round(d));
+    }
     // The rung's own edge, in the tier's colour, so a player can see where one
     // rung meets the next across the horizon.
     const edgeTints = [0x53d6c7, 0xd9a85f, 0x6e5b80];
@@ -1329,6 +1343,12 @@ export class Battlefield {
     // The far field is the world at distance. It shows when the camera pulls back.
     this.chunkGroup.visible = this.zoom <= 1.05;
     this.canvas.dataset.zoom = this.zoom.toFixed(2);
+    // The far rings reach 200 m back and 200 m forward of the board. An
+    // orthographic box clips both, so the depth range covers the field.
+    this.camera.near = -700;
+    this.camera.far = 1200;
+    this.camera.updateProjectionMatrix();
+    this.canvas.dataset.cam = `${this.camera.near},${this.camera.far}`;
   }
 
   private makeTower(kind: number, level: number): THREE.Group {
