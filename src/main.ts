@@ -232,6 +232,22 @@ function buildHud(hasSaved: boolean) {
     onContinue: () => beginRun(COPY.loaded),
     onNewRun: newRun,
     onBuild: (kind) => startBuild(kind),
+    onProdBuild: (i) => {
+      const code = sim.prodBuild(i);
+      if (code === -3) refuse(COPY.reasonBrass, "brass");
+      else if (code === -2) refuse("That building is at its top level.", "brass");
+      hud.openSheet("city");
+    },
+    onProdRepair: (i) => {
+      const code = sim.prodRepair(i);
+      if (code === -2) refuse("No reserved supply. Build a repair depot.", "brass");
+      hud.openSheet("city");
+    },
+    onProdCrew: (i, delta) => {
+      const next = Math.max(0, sim.prodInfo(i, 2) + delta);
+      sim.prodWorker(i, next);
+      hud.openSheet("city");
+    },
     onUpgrade: () => {
       if (state.selected < 0) return;
       const code = sim.upgrade(state.selected);

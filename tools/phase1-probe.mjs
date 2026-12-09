@@ -476,6 +476,47 @@ const prodName = (ex, i) => {
     `table ${words.join(",")}; broken mine says ${brokenMine}, running mine says ${goodMine}`);
 }
 
+// 20. the player side: buy a mine, make it fail, clear the fault, read the brass.
+{
+  const ex = boot(7);
+  const word = () => {
+    const code = ex.sim_prod_info(0, 1);
+    const len = ex.sim_prod_fault_len(code);
+    const ptr = ex.sim_prod_fault_ptr(code);
+    return Buffer.from(new Uint8Array(ex.memory.buffer, ptr, len)).toString();
+  };
+  const start = snap(ex)[H.brass];
+  const words = [];
+  ex.sim_prod_build(0);
+  ex.sim_prod_worker(0, 1);
+  ex.sim_prod_step(1000);
+  words.push(word());
+  ex.sim_prod_build(1);
+  ex.sim_prod_worker(1, 1);
+  ex.sim_prod_step(1000);
+  ex.sim_prod_step(1000);
+  words.push(word());
+  for (let i = 0; i < 200; i++) ex.sim_prod_step(1000);
+  words.push(word());
+  ex.sim_prod_build(2);
+  ex.sim_prod_worker(2, 1);
+  ex.sim_prod_damage(0, 1);
+  ex.sim_prod_step(1000);
+  words.push(word());
+  for (let i = 0; i < 40; i++) ex.sim_prod_step(1000);
+  const repair = ex.sim_prod_repair(0);
+  ex.sim_prod_step(1000);
+  words.push(word());
+  for (let i = 0; i < 6; i++) ex.sim_prod_step(1000);
+  words.push(word());
+  const earned = ex.sim_prod_collect();
+  const spent = start - snap(ex)[H.brass] + earned;
+  line(20, "a player can make a fault and clear it",
+    words[0] === "unpowered" && words[1] === "running" && words[2] === "blocked" &&
+      words[3] === "damaged" && words[words.length - 1] === "running" && earned > 0 && repair === 0,
+    `words ${words.join(" -> ")}; brass spent ${spent.toFixed(2)}, brass earned ${earned.toFixed(2)}, repair code ${repair}`);
+}
+
 mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });
 const pass = rows.every((r) => r.ok);
 writeFileSync(resolve(root, "artifacts/receipts/phase1.json"), `${JSON.stringify({ check: "phase-1", rows, pass }, null, 2)}\n`);

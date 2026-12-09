@@ -166,6 +166,11 @@ type Exports = {
   sim_prod_fault_len(code: number): number;
   sim_prod_fault_ptr(code: number): number;
   sim_prod_info(i: number, field: number): number;
+  sim_prod_build(i: number): number;
+  sim_prod_worker(i: number, n: number): number;
+  sim_prod_damage(i: number, amount: number): number;
+  sim_prod_repair(i: number): number;
+  sim_prod_collect(): number;
   sim_track_cost(from: number, to: number): number;
   sim_snapshot_len(): number;
   sim_snapshot_ptr(): number;
@@ -449,6 +454,26 @@ export class Sim {
 
   prodInfo(i: number, field: number): number {
     return this.ex.sim_prod_info(i, field);
+  }
+
+  prodBuild(i: number): number {
+    return this.ex.sim_prod_build(i);
+  }
+
+  prodWorker(i: number, n: number): number {
+    return this.ex.sim_prod_worker(i, n);
+  }
+
+  prodDamage(i: number, amount: number): number {
+    return this.ex.sim_prod_damage(i, amount);
+  }
+
+  prodRepair(i: number): number {
+    return this.ex.sim_prod_repair(i);
+  }
+
+  prodCollect(): number {
+    return this.ex.sim_prod_collect();
   }
 
   walls(): Array<{ gx: number; gz: number }> {

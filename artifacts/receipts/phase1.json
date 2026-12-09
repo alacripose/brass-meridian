@@ -114,6 +114,12 @@
       "name": "the fault word is read from one table, broken and fine",
       "ok": true,
       "detail": "table running,starved,blocked,unpowered,overloaded,damaged,not built; broken mine says unpowered, running mine says running"
+    },
+    {
+      "clause": 20,
+      "name": "a player can make a fault and clear it",
+      "ok": true,
+      "detail": "words unpowered -> running -> blocked -> damaged -> running -> running; brass spent 186.12, brass earned 19.20, repair code 0"
     }
   ],
   "pass": true

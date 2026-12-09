@@ -3696,9 +3696,14 @@ pub extern "C" fn sim_prod_repair(i: u32) -> i32 {
             return -1;
         }
         if s.prod_reserved < 4.0 {
-            return -2;
+            // No depot yet: brass pays for the repair.
+            if s.brass < 15.0 {
+                return -2;
+            }
+            s.brass -= 15.0;
+        } else {
+            s.prod_reserved -= 4.0;
         }
-        s.prod_reserved -= 4.0;
         s.prod_damage[i] = 0.0;
         0
     })

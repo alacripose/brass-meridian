@@ -21,6 +21,9 @@ export type HudActions = {
   onContinue: () => void;
   onNewRun: () => void;
   onBuild: (kind: number) => void;
+  onProdBuild: (index: number) => void;
+  onProdRepair: (index: number) => void;
+  onProdCrew: (index: number, delta: number) => void;
   onUpgrade: () => void;
   onSell: () => void;
   onRepair: () => void;
@@ -107,6 +110,7 @@ export class Hud {
           <button type="button" class="icon" data-contour="card" data-act="sound" aria-label="${COPY.sound}" data-k="sound"></button>
           <button type="button" class="icon" data-contour="card" data-act="pause" aria-label="${COPY.paused}" data-k="pause">Ⅱ</button>
           <button type="button" class="speed" data-contour="card" data-act="speed" data-k="speed">1×</button>
+          <button type="button" class="speed" data-contour="card" data-act="city" data-k="city">City</button>
         </div>
       </header>
 
@@ -228,6 +232,18 @@ export class Hud {
         break;
       case "close":
         this.closeSheet();
+        break;
+      case "prodBuild":
+        this.actions.onProdBuild(kind);
+        break;
+      case "prodRepair":
+        this.actions.onProdRepair(kind);
+        break;
+      case "prodCrew":
+        this.actions.onProdCrew(kind, Number(el.dataset.delta ?? "1"));
+        break;
+      case "city":
+        this.openSheet("city");
         break;
       case "upgrade":
         this.actions.onUpgrade();
@@ -445,6 +461,25 @@ export class Hud {
   }
 
   // One table of words, shared with the board.
+  private prodList(): string {
+    return rows()
+      .map(
+        (r, i) => `      <article class="city-row" data-contour="card">
+        <div class="city-main">
+          <div class="city-title"><h3>${r.name}</h3><span class="tag ${r.state === "running" ? "good" : ""}">${r.state}</span></div>
+          <div class="city-facts"><span>cost <b>${money(40 + i * 10)}</b></span><span>in <b>${r.input}</b></span><span>out <b>${r.output}</b></span><span>buffer <b>${r.buffer.toFixed(0)} / ${r.cap.toFixed(0)}</b></span><span>crew <b>${r.crew}</b></span></div>
+          <div class="row-actions">
+            <button type="button" class="primary" data-contour="card" data-act="prodBuild" data-kind="${i}" data-need-brass="${40 + i * 10}">Build</button>
+            <button type="button" class="ghost" data-contour="card" data-act="prodRepair" data-kind="${i}">Repair</button>
+            <button type="button" class="ghost" data-contour="card" data-act="prodCrew" data-kind="${i}" data-delta="-1">Crew −</button>
+            <button type="button" class="ghost" data-contour="card" data-act="prodCrew" data-kind="${i}" data-delta="1">Crew +</button>
+          </div>
+        </div>
+      </article>`,
+      )
+      .join("");
+  }
+
   private citySheet(): string {
     const list = rows()
       .map(
@@ -456,7 +491,7 @@ export class Hud {
       </article>`,
       )
       .join("");
-    return `<section class="subblock" data-contour="card"><div class="subhead"><span class="micro">City</span><span class="tag">${rows().length} buildings</span></div>${list}</section>`;
+    return `<section class="subblock" data-contour="card"><div class="subhead"><span class="micro">City</span><span class="tag">${rows().length} buildings</span></div>${list}${this.prodList()}</section>`;
   }
 
   private mapSheet(snap: Snapshot): string {
