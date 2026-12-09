@@ -695,6 +695,8 @@ struct Sim {
     flow: [u8; NCELL],
     path_len: i32,
     path_pts: Vec<(f32, f32)>,
+    path_cells: Vec<(u8, u8)>,
+    preview_cells: Vec<(u8, u8)>,
     spawn_queue: Vec<u8>,
     spawn_index: usize,
     spawn_timer: f32,
@@ -784,6 +786,8 @@ impl Sim {
             flow: [255; NCELL],
             path_len: -1,
             path_pts: Vec::new(),
+            path_cells: Vec::new(),
+            preview_cells: Vec::new(),
             spawn_queue: Vec::new(),
             spawn_index: 0,
             spawn_timer: 0.0,
@@ -1095,7 +1099,7 @@ impl Sim {
     }
 
     fn terrain_at(&self, map: u8, gx: usize, gz: usize) -> bool {
-        if map == 2 && self.custom_ready {
+        if self.custom_ready && map == self.map {
             return self.custom_cells[idx(gx, gz)];
         }
         base_terrain(map, gx, gz)
@@ -1169,6 +1173,7 @@ impl Sim {
         }
         self.path_len = -1;
         self.path_pts.clear();
+        self.path_cells.clear();
         let entry = idx(ENTRY_X, ENTRY_Z);
         if self.dist[entry] != i32::MAX {
             self.path_len = self.dist[entry];
@@ -1176,6 +1181,7 @@ impl Sim {
             let mut gz = ENTRY_Z;
             for _ in 0..MAX_PATH_PTS {
                 self.path_pts.push((wx(gx), wz(gz)));
+                self.path_cells.push((gx as u8, gz as u8));
                 if gx == CORE_X && gz == CORE_Z {
                     break;
                 }
@@ -1309,6 +1315,29 @@ impl Sim {
         self.towers.pop();
         self.recompute();
         code
+    }
+
+    fn preview_place(&mut self, gx: usize, gz: usize, kind: u8) -> i32 {
+        self.preview_cells.clear();
+        let code = self.can_place(gx, gz, kind);
+        if code != 0 {
+            return code;
+        }
+        self.towers.push(Tower {
+            kind,
+            level: 0,
+            gx,
+            gz,
+            cd: 0.0,
+            spent: 0.0,
+            angle: 0.0,
+            id: 0,
+        });
+        self.recompute();
+        self.preview_cells = self.path_cells.clone();
+        self.towers.pop();
+        self.recompute();
+        0
     }
 
     fn upgrade(&mut self, index: usize) -> i32 {
@@ -1733,7 +1762,7 @@ impl Sim {
             return -1;
         }
         let count = bytes[6] as usize;
-        if !(4..=24).contains(&count) {
+        if !(4..=221).contains(&count) {
             return -2;
         }
         if bytes.len() < 7 + count * 2 {
@@ -3363,6 +3392,45 @@ pub extern "C" fn sim_load(ptr: *const u8, len: u32) -> i32 {
     }
     let bytes = unsafe { std::slice::from_raw_parts(ptr, len as usize) };
     with_sim(|s| s.load_bytes(bytes))
+}
+
+#[no_mangle]
+pub extern "C" fn sim_preview_place(gx: u32, gz: u32, kind: u32) -> i32 {
+    with_sim(|s| s.preview_place(gx as usize, gz as usize, kind as u8))
+}
+
+#[no_mangle]
+pub extern "C" fn sim_preview_len() -> i32 {
+    with_sim(|s| s.preview_cells.len() as i32)
+}
+
+#[no_mangle]
+pub extern "C" fn sim_preview_cell(index: u32, axis: u32) -> i32 {
+    with_sim(|s| {
+        let i = index as usize;
+        if i >= s.preview_cells.len() {
+            return -1;
+        }
+        let (x, z) = s.preview_cells[i];
+        if axis == 1 { z as i32 } else { x as i32 }
+    })
+}
+
+#[no_mangle]
+pub extern "C" fn sim_route_len() -> i32 {
+    with_sim(|s| s.path_cells.len() as i32)
+}
+
+#[no_mangle]
+pub extern "C" fn sim_route_cell(index: u32, axis: u32) -> i32 {
+    with_sim(|s| {
+        let i = index as usize;
+        if i >= s.path_cells.len() {
+            return -1;
+        }
+        let (x, z) = s.path_cells[i];
+        if axis == 1 { z as i32 } else { x as i32 }
+    })
 }
 
 #[no_mangle]

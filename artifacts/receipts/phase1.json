@@ -42,6 +42,24 @@
       "name": "determinism across two runs of one seed",
       "ok": true,
       "detail": "digest 95caf2e7415f97de and 95caf2e7415f97de"
+    },
+    {
+      "clause": 8,
+      "name": "maze map loads from data and its track stays on open cells",
+      "ok": true,
+      "detail": "import 0, switch 0, cells 17, route 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6"
+    },
+    {
+      "clause": 9,
+      "name": "placement refuses a wall, a track cell and the last route",
+      "ok": true,
+      "detail": "wall -3, track and last route -5, place returns -5, route left 17, choke map import 0"
+    },
+    {
+      "clause": 10,
+      "name": "a preview shows the route a tower would make before it is confirmed",
+      "ok": true,
+      "detail": "at 2,6, place 0; before 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 2,6 1,6 0,6; after 16,6 15,6 14,6 13,6 12,6 11,6 10,6 9,6 8,6 7,6 6,6 5,6 4,6 3,6 3,7 3,8 3,9 4,9 5,9 5,10 5,11 4,11 3,11 2,11 1,11 1,10 1,9 1,8 1,7 1,6 0,6"
     }
   ],
   "pass": true

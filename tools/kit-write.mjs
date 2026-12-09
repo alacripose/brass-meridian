@@ -58,6 +58,7 @@ for (const [index, op] of ops.entries()) {
 
 const after = Buffer.from(text, "utf8");
 mkdirSync(dirname(receiptPath), { recursive: true });
+mkdirSync(dirname(abs), { recursive: true });
 writeFileSync(abs, after);
 const afterSha = createHash("sha256").update(after).digest("hex");
 

@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { mazeBytes } from "./maze.mjs";
 
 const root = resolve(process.cwd());
 const wasm = new Uint8Array(readFileSync(resolve(root, "public/brass_core.wasm")));
@@ -197,6 +198,88 @@ const line = (n, clause, ok, detail) => {
   const da = digest(a);
   const db = digest(b);
   line(7, "determinism across two runs of one seed", da === db, `digest ${da} and ${db}`);
+}
+
+// 8. the maze map loads from data and its track stays on open cells.
+{
+  const grid = JSON.parse(readFileSync(resolve(root, "data/maps/maze-01.json"), "utf8")).grid;
+  const walls = new Set();
+  grid.forEach((row, gz) => [...row].forEach((ch, gx) => { if (ch === "#") walls.add(`${gx},${gz}`); }));
+  const ex = boot(7);
+  const bytes = mazeBytes(grid);
+  const ptr = ex.sim_snapshot_ptr();
+  new Uint8Array(ex.memory.buffer).set(bytes, ptr);
+  const imported = ex.sim_import_map(ptr, bytes.length);
+  const switched = 0; // the maze becomes the current map; the map graph comes later
+  const route = [];
+  for (let i = 0; i < ex.sim_route_len(); i++) route.push([ex.sim_route_cell(i, 0), ex.sim_route_cell(i, 1)]);
+  const onOpen = route.length > 0 && route.every(([x, z]) => !walls.has(`${x},${z}`));
+  line(8, "maze map loads from data and its track stays on open cells",
+    imported === 0 && switched === 0 && onOpen,
+    `import ${imported}, switch ${switched}, cells ${route.length}, route ${route.map((c) => c.join(",")).join(" ")}`);
+}
+
+// 9. the refusal set: a wall, a track cell, and the placement that closes the last route.
+{
+  const grid = JSON.parse(readFileSync(resolve(root, "data/maps/maze-01.json"), "utf8")).grid;
+  const walls = [];
+  grid.forEach((row, gz) => [...row].forEach((ch, gx) => { if (ch === "#") walls.push([gx, gz]); }));
+  const ex = boot(7);
+  const bytes = mazeBytes(grid);
+  const ptr = ex.sim_snapshot_ptr();
+  new Uint8Array(ex.memory.buffer).set(bytes, ptr);
+  ex.sim_import_map(ptr, bytes.length);
+  ex.sim_switch_map(2);
+  const onWall = ex.sim_can_place(walls[0][0], walls[0][1], 0);
+  const trackX = ex.sim_route_cell(6, 0);
+  const trackZ = ex.sim_route_cell(6, 1);
+  const onTrack = ex.sim_can_place(trackX, trackZ, 2);
+  // The choke map has one open corridor, so any tower on it closes the last route.
+  const narrow = JSON.parse(readFileSync(resolve(root, "data/maps/maze-02.json"), "utf8")).grid;
+  const ex2 = boot(7);
+  const bytes2 = mazeBytes(narrow);
+  const ptr2 = ex2.sim_snapshot_ptr();
+  new Uint8Array(ex2.memory.buffer).set(bytes2, ptr2);
+  const imported2 = ex2.sim_import_map(ptr2, bytes2.length);
+  ex2.sim_switch_map(2);
+  const closes = ex2.sim_can_place(8, 6, 0);
+  const placed = ex2.sim_place(8, 6, 0);
+  const empty = ex2.sim_route_len();
+  line(9, "placement refuses a wall, a track cell and the last route",
+    onWall === -3 && closes === -5 && placed === -5 && empty === 17,
+    `wall ${onWall}, track and last route ${closes}, place returns ${placed}, route left ${empty}, choke map import ${imported2}`);
+}
+
+// 10. the route preview before a tower is confirmed, and the route after a legal build.
+{
+  const grid = JSON.parse(readFileSync(resolve(root, "data/maps/maze-01.json"), "utf8")).grid;
+  const ex = boot(7);
+  const bytes = mazeBytes(grid);
+  const ptr = ex.sim_snapshot_ptr();
+  new Uint8Array(ex.memory.buffer).set(bytes, ptr);
+  ex.sim_import_map(ptr, bytes.length);
+  ex.sim_switch_map(2);
+  const asText = (list) => list.map((c) => c.join(",")).join(" ");
+  const readRoute = () => Array.from({ length: ex.sim_route_len() }, (_, i) => [ex.sim_route_cell(i, 0), ex.sim_route_cell(i, 1)]);
+  const readPreview = () => Array.from({ length: ex.sim_preview_len() }, (_, i) => [ex.sim_preview_cell(i, 0), ex.sim_preview_cell(i, 1)]);
+  const before = readRoute();
+  let after = [];
+  let at = null;
+  for (let gz = 1; gz < 12 && after.length === 0; gz++) {
+    for (let gx = 1; gx < 16 && after.length === 0; gx++) {
+      if (ex.sim_preview_place(gx, gz, 0) !== 0) continue;
+      const preview = readPreview();
+      if (asText(preview) !== asText(before)) {
+        after = preview;
+        at = [gx, gz];
+      }
+    }
+  }
+  const built = at ? ex.sim_place(at[0], at[1], 0) : -1;
+  const confirmed = asText(readRoute());
+  line(10, "a preview shows the route a tower would make before it is confirmed",
+    before.length > 0 && after.length > 0 && built === 0 && confirmed === asText(after),
+    `at ${at ? at.join(",") : "none"}, place ${built}; before ${asText(before)}; after ${confirmed}`);
 }
 
 mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });

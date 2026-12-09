@@ -119,3 +119,7 @@ After:
 - The dock is gone. The top bar keeps the counters, the core bar and the system controls.
 
 The tower sheet stays. It is Popit: tools for the subject under the tap, and it says so at its head.
+
+**Balance, 2026-12-09.** The bot ends round three on health 4. A player weaker than the bot has little room, so the margin is thin and noted here.
+
+**Phase 2, maze map, 2026-12-09.** A map is data: one grid in `data/maps/`, read by `tools/maze.mjs`. Placement refuses a wall with -3, and refuses a cell that leaves no route with -5. A preview call gives the route a tower would make before it is bought. The map graph and the zoom are not built.
