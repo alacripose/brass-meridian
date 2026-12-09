@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="510px" version="1.1" viewBox="0 0 1000 510" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="510" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">CONFLUENT DREAMS / ONE CONTIGUOUS INHABITED GEOGRAPHY</text>
+  <rect fill="#15222B" height="320" rx="100" ry="100" stroke="#6B7F8B" stroke-width="2" width="880" x="60" y="90"/>
+  <line stroke="#D8A64E" stroke-width="4" x1="130" x2="850" y1="250" y2="250"/>
+  <line stroke="#D8A64E" stroke-width="4" x1="130" x2="850" y1="250" y2="250"/>
+  <circle cx="140" cy="220" fill="#1E2D39" r="26" stroke="#55C2C2" stroke-width="3"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" x="140" y="274">ARRIVAL STATION</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="140" y="292">one-way train arrival</text>
+  <circle cx="355" cy="150" fill="#1E2D39" r="26" stroke="#D8A64E" stroke-width="3"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" x="355" y="204">BRASS MERIDIAN</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="355" y="222">major region / landscape</text>
+  <circle cx="565" cy="320" fill="#1E2D39" r="26" stroke="#A78BD2" stroke-width="3"/>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" x="565" y="374">THE SWITCHYARD</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="565" y="392">route exchange / gathering</text>
+  <circle cx="790" cy="170" fill="#1E2D39" r="26" stroke="#D77D8E" stroke-width="3"/>
+  <text fill="#D77D8E" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" x="790" y="224">ARENA</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="790" y="242">spectacle / bloodsport</text>
+  <circle cx="790" cy="340" fill="#1E2D39" r="26" stroke="#B7CC63" stroke-width="3"/>
+  <text fill="#B7CC63" font-family="DejaVu Sans" font-size="12" font-weight="bold" text-anchor="middle" x="790" y="394">ICODOMES</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="790" y="412">player rooms / outskirts</text>
+  <line stroke="#55C2C2" stroke-width="2" x1="166" x2="326" y1="220" y2="170"/>
+  <polygon fill="#55C2C2" points="326,170 318.03053611577076,178.97149070099087 314.3402680803719,167.16263298771457"/>
+  <line stroke="#D8A64E" stroke-width="2" x1="385" x2="540" y1="150" y2="300"/>
+  <polygon fill="#D8A64E" points="540,300 528.3089664803376,297.2944990774108 536.9127432774233,288.4039297204223"/>
+  <line stroke="#A78BD2" stroke-width="2" x1="592" x2="760" y1="320" y2="190"/>
+  <polygon fill="#A78BD2" points="760,190 755.6534801420504,201.1851582520968 748.0820028516308,191.40047990755463"/>
+  <line stroke="#A78BD2" stroke-width="2" x1="590" x2="760" y1="338" y2="342"/>
+  <polygon fill="#A78BD2" points="760,342 749.5746671370264,347.942426667297 749.8656932443421,335.57381710638225"/>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="500" y="465">The arena, town, station, and player spaces are part of the same place, not isolated match menus.</text>
+</svg>

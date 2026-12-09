@@ -1,6 +1,12 @@
 # Contract
 
-The contract of record is the persistent city builder tower defence design analysis. It lives in `ala_civ_bots_prototype`. This repo holds a copy under `contract/`.
+The contract of record is two documents.
+
+One is the persistent city builder tower defence design analysis, from `ala_civ_bots_prototype`.
+
+The other is `OPENLOCK-CONFLUENT-DREAMS-INTERLINE-REV06.md`, revision 06, from `popit_base/references`. It covers OpenLock, Confluent Dreams, the Meridian and the Interline in one file.
+
+This repo holds a copy of each under `contract/`.
 
 `contract/MANIFEST.json` names every source file, its revision and its digest. The copy is the contract. A game change that the contract does not allow is a defect in the game.
 
@@ -16,6 +22,10 @@ Sections 17 to 49 and Part V compare other games and describe the secure shell. 
 
 | Clause | Source | State | What is missing |
 | --- | --- | --- | --- |
+| I1 One control plane per owner | REV06 | Partly | The Build, Map and Intel sheets own world features. |
+| I2 Popit is contextual | REV06 | Partly | The sheet opens from a dock button, not from a selected subject. |
+| I3 The score is a world object | REV06 | Partly | Score sits in the top bar. |
+| I4 Legible state | REV06 | Met | The reason line, the dark counter and the red plot. |
 | P0 Evidence boundary | §12 Phase 0 | Partly | A save format is declared. No reference matrix of claims to artifacts. |
 | P1 Defence loop | §12 Phase 1 | Met | Nothing. One core, one track, four towers, five enemies, waves, repair and route tests. |
 | P2 Maze and map graph | §12 Phase 2 | Partly | Placement check and route preview exist. No strategic zoom and no tactical zoom. |

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="430px" version="1.1" viewBox="0 0 1000 430" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="430" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">LEGACY IS EVIDENCE AND INPUT, NOT THE NEW IDENTITY</text>
+  <rect fill="#201923" height="200" rx="18" ry="18" stroke="#D77D8E" stroke-width="2" width="250" x="40" y="120"/>
+  <text fill="#D77D8E" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="165" y="157">LEGACY SOURCES</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="165" y="190">SHPKG magic families</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="165" y="217">old enclave / planet identifiers</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="165" y="244">pre-split project schemas</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="165" y="271">recorded local formats</text>
+  <line stroke="#D77D8E" stroke-width="3" x1="290" x2="375" y1="220" y2="220"/>
+  <polygon fill="#D77D8E" points="375,220 364.7173349595726,226.18601646185758 364.7173349595726,213.81398353814242"/>
+  <rect fill="#182531" height="200" rx="18" ry="18" stroke="#D8A64E" stroke-width="2" width="245" x="375" y="120"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="497" y="157">NAMED READER +
+MIGRATION</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="497" y="222">identify exact source format</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="497" y="246">quarantine / compatibility decode</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="497" y="270">record transformation and parity</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="497" y="294">no silent auto-detection</text>
+  <line stroke="#D8A64E" stroke-width="3" x1="620" x2="710" y1="220" y2="220"/>
+  <polygon fill="#D8A64E" points="710,220 699.7173349595727,226.18601646185758 699.7173349595727,213.81398353814242"/>
+  <rect fill="#16272B" height="200" rx="18" ry="18" stroke="#55C2C2" stroke-width="2" width="250" x="710" y="120"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="835" y="157">RESTORE PACKAGE</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="190">name@monotonic-rev</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="217">BLAKE3 canonical content</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="244">dependency pins</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="271">server signature + admission</text>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="13" font-weight="normal" text-anchor="middle" x="500" y="370">Old magic is a migration concern. It does not define the restored package family.</text>
+</svg>

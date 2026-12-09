@@ -137,7 +137,7 @@ The loop follows the owner's design analysis. It has Desktop Tower Defense maze 
 
 The surface follows the Popit audit. Rounded panels, a page grammar, brass on dark teal, and short labels.
 
-The contract of record is `contract/DESIGN-ANALYSIS-v9.md`. It comes from `ala_civ_bots_prototype`.
+The contract of record is `contract/DESIGN-ANALYSIS-v9.md` and `contract/OPENLOCK-CONFLUENT-DREAMS-INTERLINE-REV06.md`. They come from `ala_civ_bots_prototype` and `popit_base/references`.
 
 `contract/MANIFEST.json` names every file and its digest. `docs/CONTRACT.md` lists the clauses.
 

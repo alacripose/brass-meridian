@@ -11,9 +11,20 @@
   },
   "contract_of_record": [
     {
+      "copy": "contract/OPENLOCK-CONFLUENT-DREAMS-INTERLINE-REV06.md",
+      "source": "<home>/Documents/popit_base/references/OPENLOCK-CONFLUENT-DREAMS-INTERLINE-REV06.md",
+      "revision": "REV06, 19 November 2026",
+      "sha256": "3613b63b64fa63e556b8d868b19e6d1b79858afd652bb476fb656100c08c8f5b",
+      "blake3": "blake3:4dcc6c186a5892f60936019535b7002e5ba7a695309f30253d791aebc8ae7f32",
+      "lines": 528,
+      "vectors": "contract/vectors/, the 14 SVG files named in the document's Vector assets section",
+      "governs": "All four names in one document: OpenLock the platform, Confluent Dreams the game, the Meridian Survey the institution, and the Interline the hidden structure. Brass Meridian is the in-world region and the Switchyard is the hub. It also rules the interface: each control plane has one owner, Popit is contextual tools for a selected subject, and the score is a world object, not status chrome."
+    },
+    {
       "copy": "contract/DESIGN-ANALYSIS-v9.md",
       "source": "docs/persistent_city_builder_tower_defense_design_analysis_v9.md",
       "sha256": "d07a91041218529f88470a507900c7dbae6cedeb6bf89a0644b419ca96f6bc2d",
+      "blake3": "blake3:a7c60b7e620d5f754c9441e3f6c02cb15e08f3aa91ab507aae6850a4dc9c6f2e",
       "lines": 5101,
       "governs": "The whole contract: sections 1 to 49 and Addendum A. Every clause checked in docs/CONTRACT.md comes from a section of this file."
     },
@@ -22,6 +33,7 @@
       "source": "docs/GAMEPLAY_DEGREES.md",
       "sha256": "e985639117afb27b08e21330d9bd4054b16a7fcc630055a81f1d0af3448604b4",
       "sha256_of_copy": "4b971cdfbb67650cbce0c80193994c6ff17c16013775f93ef905bdccddc8eb76",
+      "blake3_of_copy": "blake3:0040dd1f6de3d372b65185f0bd77b5e5964981fca7d2778c8807d4306438c55f",
       "redaction": "Two command lines named a drive path. The drive letter is replaced with <home> so the delivery scan passes. No other line changed.",
       "lines": null,
       "governs": "The Phase 0 to Phase 8 ladder as the document states it, and the rule that a later version must not drop or rename a phase."
@@ -30,6 +42,7 @@
       "copy": "contract/V9-FINDINGS.md",
       "source": "docs/V9_FINDINGS.md",
       "sha256": "aff93890ac5b480269b95a25dc5fa6168cb0e84a224ce3c3ea40b5bee183ff69",
+      "blake3": "blake3:3322d89288d2f1d7ffe36720bdc0849e91341a9c5d425313a92a74b5d6f3f5c9",
       "lines": null,
       "governs": "What v9 states against what the project decided. It keeps project doctrine from being cited as v9 authority."
     },
@@ -37,6 +50,7 @@
       "copy": "contract/adr/0001-nested-lifetimes-and-idempotent-commands.md",
       "source": "docs/adr/0001-nested-lifetimes-and-idempotent-commands.md",
       "sha256": "14cd86b3e6346a4359372a98913a08891a2cbccc1d7a6598a03c92e3b9abb4e2",
+      "blake3": "blake3:ccec58ca30d1a106ca284fbc9434ddb9303d2dfe991f4e5f6826ec8fe5dc25d8",
       "lines": null,
       "governs": "The ruling that carries section A7 and section A6.4: four nested lifetimes, and commands that carry a revision and an idempotency key."
     }

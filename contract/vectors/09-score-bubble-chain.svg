@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="410px" version="1.1" viewBox="0 0 1000 410" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="410" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">SCORE BUBBLE = GAMEPLAY OBJECT, NOT STATUS BADGE</text>
+  <circle cx="105" cy="170" fill="#85D9E8" r="24" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="99" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="131" x2="157" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="157,170 146.71733495957264,176.18601646185758 146.71733495957264,163.81398353814242"/>
+  <circle cx="183" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="177" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="209" x2="235" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="235,170 224.71733495957264,176.18601646185758 224.71733495957264,163.81398353814242"/>
+  <circle cx="261" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="255" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="287" x2="313" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="313,170 302.7173349595726,176.18601646185758 302.7173349595726,163.81398353814242"/>
+  <circle cx="339" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="333" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="365" x2="391" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="391,170 380.7173349595726,176.18601646185758 380.7173349595726,163.81398353814242"/>
+  <circle cx="417" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="411" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="443" x2="469" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="469,170 458.7173349595726,176.18601646185758 458.7173349595726,163.81398353814242"/>
+  <rect fill="#1E2D39" height="48" rx="12" ry="12" stroke="#D8A64E" stroke-width="2" width="64" x="385" y="230"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="19" font-weight="bold" text-anchor="middle" x="417" y="260">x2</text>
+  <circle cx="495" cy="170" fill="#85D9E8" r="24" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="489" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="521" x2="547" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="547,170 536.7173349595727,176.18601646185758 536.7173349595727,163.81398353814242"/>
+  <circle cx="573" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="567" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="599" x2="625" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="625,170 614.7173349595727,176.18601646185758 614.7173349595727,163.81398353814242"/>
+  <circle cx="651" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="645" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="677" x2="703" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="703,170 692.7173349595727,176.18601646185758 692.7173349595727,163.81398353814242"/>
+  <circle cx="729" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="723" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="755" x2="781" y1="170" y2="170"/>
+  <polygon fill="#55C2C2" points="781,170 770.7173349595727,176.18601646185758 770.7173349595727,163.81398353814242"/>
+  <circle cx="807" cy="170" fill="#85D9E8" r="18" stroke="#D9F7F6" stroke-width="2"/>
+  <circle cx="801" cy="163" fill="#FFFFFF" r="4" stroke="#FFFFFF" stroke-width="2"/>
+  <rect fill="#1E2D39" height="48" rx="12" ry="12" stroke="#D8A64E" stroke-width="2" width="64" x="775" y="230"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="19" font-weight="bold" text-anchor="middle" x="807" y="260">x3</text>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="13" font-weight="normal" text-anchor="middle" x="500" y="330">Five collected quickly -&gt; x2; another five in sequence -&gt; x3; interrupted chains award the accumulated value.</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="500" y="365">The collectible exists in the world; the multiplier readout explains the game state.</text>
+</svg>

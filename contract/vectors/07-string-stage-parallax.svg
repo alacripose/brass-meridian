@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="520px" version="1.1" viewBox="0 0 1000 520" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="520" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">SUSPENDED STAGE / CAMERA-RELATIVE MOTION</text>
+  <line stroke="#D8A64E" stroke-width="3" x1="90" x2="910" y1="100" y2="100"/>
+  <line stroke="#A78BD2" stroke-width="2" x1="180" x2="180" y1="100" y2="150"/>
+  <circle cx="180" cy="190" fill="#182531" r="26" stroke="#A78BD2" stroke-width="3"/>
+  <circle cx="173" cy="183" fill="#A78BD2" r="3" stroke="#A78BD2" stroke-width="2"/>
+  <circle cx="188" cy="198" fill="#A78BD2" r="2" stroke="#A78BD2" stroke-width="2"/>
+  <line stroke="#55C2C2" stroke-width="2" x1="360" x2="360" y1="100" y2="220"/>
+  <circle cx="360" cy="260" fill="#182531" r="34" stroke="#55C2C2" stroke-width="3"/>
+  <circle cx="353" cy="253" fill="#55C2C2" r="3" stroke="#55C2C2" stroke-width="2"/>
+  <circle cx="368" cy="268" fill="#55C2C2" r="2" stroke="#55C2C2" stroke-width="2"/>
+  <line stroke="#D8A64E" stroke-width="2" x1="560" x2="560" y1="100" y2="165"/>
+  <circle cx="560" cy="205" fill="#182531" r="30" stroke="#D8A64E" stroke-width="3"/>
+  <circle cx="553" cy="198" fill="#D8A64E" r="3" stroke="#D8A64E" stroke-width="2"/>
+  <circle cx="568" cy="213" fill="#D8A64E" r="2" stroke="#D8A64E" stroke-width="2"/>
+  <line stroke="#B7CC63" stroke-width="2" x1="780" x2="780" y1="100" y2="245"/>
+  <circle cx="780" cy="285" fill="#182531" r="42" stroke="#B7CC63" stroke-width="3"/>
+  <circle cx="773" cy="278" fill="#B7CC63" r="3" stroke="#B7CC63" stroke-width="2"/>
+  <circle cx="788" cy="293" fill="#B7CC63" r="2" stroke="#B7CC63" stroke-width="2"/>
+  <rect fill="#1E2D39" height="40" rx="10" ry="10" stroke="#344957" stroke-width="1" width="860" x="70" y="375"/>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="13" font-weight="bold" text-anchor="middle" x="500" y="400">STAGE / ROOM FLOOR</text>
+  <circle cx="500" cy="290" fill="#202B37" r="24" stroke="#55C2C2" stroke-width="3"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans Mono" font-size="10" font-weight="bold" text-anchor="middle" x="500" y="295">CAM</text>
+  <line stroke="#55C2C2" stroke-width="2" x1="500" x2="500" y1="320" y2="360"/>
+  <polygon fill="#55C2C2" points="500,360 493.81398353814245,349.7173349595726 506.18601646185755,349.7173349595726"/>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="13" font-weight="normal" text-anchor="middle" x="500" y="475">Far strings, mid-depth props, near UI and floor use distinct parallax rates.</text>
+</svg>

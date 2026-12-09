@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="520px" version="1.1" viewBox="0 0 1000 520" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="520" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">RESTORE TARGET / PACKAGE IDENTITY AND CLIENT WITNESS</text>
+  <rect fill="#121B24" height="250" rx="18" ry="18" stroke="#A78BD2" stroke-width="2" width="170" x="35" y="130"/>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="120.0" y="222">PROJECTS +</text>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="120.0" y="247">GENERATORS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="120.0" y="287">OpenLock / tools / assets</text>
+  <rect fill="#121B24" height="250" rx="18" ry="18" stroke="#D8A64E" stroke-width="2" width="175" x="235" y="130"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="322.5" y="222">CANONICAL</text>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="322.5" y="247">PACKAGE</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="322.5" y="287">name@rev + BLAKE3</text>
+  <rect fill="#121B24" height="250" rx="18" ry="18" stroke="#55C2C2" stroke-width="2" width="175" x="440" y="130"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="527.5" y="222">DEBIAN STORE</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="527.5" y="262">MongoDB authority</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="527.5" y="283">immutable objects</text>
+  <rect fill="#121B24" height="250" rx="18" ry="18" stroke="#5E94C9" stroke-width="2" width="155" x="645" y="130"/>
+  <text fill="#5E94C9" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="722.5" y="222">STREAM</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="722.5" y="262">chunks / resume</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="722.5" y="283">receipts</text>
+  <rect fill="#121B24" height="250" rx="18" ry="18" stroke="#B7CC63" stroke-width="2" width="135" x="830" y="130"/>
+  <text fill="#B7CC63" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="897.5" y="222">QT 6 CLIENT</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="897.5" y="262">render / mount</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="897.5" y="283">witness</text>
+  <line stroke="#D8A64E" stroke-width="3" x1="205" x2="235" y1="255" y2="255"/>
+  <polygon fill="#D8A64E" points="235,255 224.71733495957264,261.18601646185755 224.71733495957264,248.81398353814242"/>
+  <line stroke="#D8A64E" stroke-width="3" x1="410" x2="440" y1="255" y2="255"/>
+  <polygon fill="#D8A64E" points="440,255 429.7173349595726,261.18601646185755 429.7173349595726,248.81398353814242"/>
+  <line stroke="#D8A64E" stroke-width="3" x1="615" x2="645" y1="255" y2="255"/>
+  <polygon fill="#D8A64E" points="645,255 634.7173349595727,261.18601646185755 634.7173349595727,248.81398353814242"/>
+  <line stroke="#D8A64E" stroke-width="3" x1="800" x2="830" y1="255" y2="255"/>
+  <polygon fill="#D8A64E" points="830,255 819.7173349595727,261.18601646185755 819.7173349595727,248.81398353814242"/>
+  <rect fill="#191D2A" height="60" rx="14" ry="14" stroke="#D77D8E" stroke-width="2" width="565" x="250" y="430"/>
+  <text fill="#D77D8E" font-family="DejaVu Sans" font-size="11" font-weight="bold" text-anchor="middle" x="532" y="455">AXIS / CUA SIDE LANE: capability ticket -&gt; authorized action -&gt; observed postcondition</text>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="500" y="70">Package bytes, trust verdicts, stream transport, and visual chrome are separate concerns.</text>
+</svg>

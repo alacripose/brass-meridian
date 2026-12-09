@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="480px" version="1.1" viewBox="0 0 1000 480" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="480" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">POD ROOM -&gt; SHIP -&gt; PLANET -&gt; CRAFTED STAGE</text>
+  <circle cx="96" cy="170" fill="#A78BD2" r="35" stroke="#A78BD2" stroke-width="2"/>
+  <text fill="#0A0E13" font-family="DejaVu Sans Mono" font-size="18" font-weight="bold" text-anchor="middle" x="96" y="176">01</text>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="96" y="235">ROOM</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="96" y="262">dark corner / egg-shell</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="96" y="281">room / hanging planets</text>
+  <line stroke="#D8A64E" stroke-width="2" x1="134" x2="179" y1="170" y2="170"/>
+  <polygon fill="#D8A64E" points="179,170 168.71733495957264,176.18601646185758 168.71733495957264,163.81398353814242"/>
+  <circle cx="292" cy="170" fill="#D8A64E" r="35" stroke="#D8A64E" stroke-width="2"/>
+  <text fill="#0A0E13" font-family="DejaVu Sans Mono" font-size="18" font-weight="bold" text-anchor="middle" x="292" y="176">02</text>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="292" y="235">PUTER</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="292" y="262">physical Pod Computer</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="292" y="281">selects a destination</text>
+  <line stroke="#D8A64E" stroke-width="2" x1="330" x2="375" y1="170" y2="170"/>
+  <polygon fill="#D8A64E" points="375,170 364.7173349595726,176.18601646185758 364.7173349595726,163.81398353814242"/>
+  <circle cx="488" cy="170" fill="#55C2C2" r="35" stroke="#55C2C2" stroke-width="2"/>
+  <text fill="#0A0E13" font-family="DejaVu Sans Mono" font-size="18" font-weight="bold" text-anchor="middle" x="488" y="176">03</text>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="488" y="235">SHIP</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="488" y="262">camera leaves the room</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="488" y="281">planet becomes destination</text>
+  <line stroke="#D8A64E" stroke-width="2" x1="526" x2="571" y1="170" y2="170"/>
+  <polygon fill="#D8A64E" points="571,170 560.7173349595727,176.18601646185758 560.7173349595727,163.81398353814242"/>
+  <circle cx="684" cy="170" fill="#5E94C9" r="35" stroke="#5E94C9" stroke-width="2"/>
+  <text fill="#0A0E13" font-family="DejaVu Sans Mono" font-size="18" font-weight="bold" text-anchor="middle" x="684" y="176">04</text>
+  <text fill="#5E94C9" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="684" y="235">ATMOSPHERE</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="684" y="262">approach / orbit / threshold</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="684" y="281">world identity emerges</text>
+  <line stroke="#D8A64E" stroke-width="2" x1="722" x2="767" y1="170" y2="170"/>
+  <polygon fill="#D8A64E" points="767,170 756.7173349595727,176.18601646185758 756.7173349595727,163.81398353814242"/>
+  <circle cx="880" cy="170" fill="#B7CC63" r="35" stroke="#B7CC63" stroke-width="2"/>
+  <text fill="#0A0E13" font-family="DejaVu Sans Mono" font-size="18" font-weight="bold" text-anchor="middle" x="880" y="176">05</text>
+  <text fill="#B7CC63" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="880" y="235">STAGE</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="880" y="262">enter crafted planet</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="10" font-weight="normal" text-anchor="middle" x="880" y="281">its own levels and rooms</text>
+  <line stroke="#344957" stroke-width="2" x1="70" x2="930" y1="345" y2="345"/>
+  <circle cx="96" cy="345" fill="#55C2C2" r="5" stroke="#55C2C2" stroke-width="2"/>
+  <circle cx="292" cy="345" fill="#55C2C2" r="5" stroke="#55C2C2" stroke-width="2"/>
+  <circle cx="488" cy="345" fill="#55C2C2" r="5" stroke="#55C2C2" stroke-width="2"/>
+  <circle cx="684" cy="345" fill="#55C2C2" r="5" stroke="#55C2C2" stroke-width="2"/>
+  <circle cx="880" cy="345" fill="#55C2C2" r="5" stroke="#55C2C2" stroke-width="2"/>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="13" font-weight="normal" text-anchor="middle" x="500" y="405">The level does not unzip into a flat scene; the vessel crosses into the planet as a place.</text>
+</svg>

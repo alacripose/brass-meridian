@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="470px" version="1.1" viewBox="0 0 1000 470" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="470" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">TASKBAR IS DISPLAY CHROME, NOT THE PLATFORM FORMAT</text>
+  <rect fill="#121B24" height="270" rx="18" ry="18" stroke="#D8A64E" stroke-width="2" width="275" x="45" y="110"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="182" y="150">CLIENT DISPLAY</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="182" y="205">window frames</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="182" y="239">taskbar / dock</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="182" y="273">focus + input</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="182" y="307">toast / notice stack</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="182" y="341">rendered package cells</text>
+  <line stroke="#55C2C2" stroke-width="3" x1="320" x2="385" y1="245" y2="245"/>
+  <polygon fill="#55C2C2" points="385,245 374.7173349595726,251.18601646185758 374.7173349595726,238.81398353814242"/>
+  <rect fill="#121B24" height="270" rx="18" ry="18" stroke="#55C2C2" stroke-width="2" width="265" x="385" y="110"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="517" y="150">RESTORE STREAM</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="517" y="205">canonical package bytes</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="517" y="239">BLAKE3 identity</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="517" y="273">chunk transport</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="517" y="307">mount receipt</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="517" y="341">admission result</text>
+  <line stroke="#55C2C2" stroke-width="3" x1="650" x2="715" y1="245" y2="245"/>
+  <polygon fill="#55C2C2" points="715,245 704.7173349595727,251.18601646185758 704.7173349595727,238.81398353814242"/>
+  <rect fill="#121B24" height="270" rx="18" ry="18" stroke="#A78BD2" stroke-width="2" width="240" x="715" y="110"/>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="16" font-weight="bold" text-anchor="middle" x="835" y="150">DEBIAN AUTHORITY</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="205">MongoDB store</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="239">signing authority</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="273">admission policy</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="307">activity ledger</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="835" y="341">restore/recovery</text>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="500" y="425">The taskbar can host the first streamed desktop; it does not define content identity.</text>
+</svg>

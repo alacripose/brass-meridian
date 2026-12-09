@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="510px" version="1.1" viewBox="0 0 1000 510" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="510" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">THREE CONTROL PLANES, PLUS WORLD CONTENT</text>
+  <rect fill="#121B24" height="64" rx="16" ry="16" stroke="#D8A64E" stroke-width="2" width="800" x="100" y="70"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="start" x="130" y="97">OPERATING-SYSTEM TASKBAR / DOCK</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="start" x="130" y="118">client navigation, launch, focus, status</text>
+  <rect fill="#121B24" height="64" rx="16" ry="16" stroke="#55C2C2" stroke-width="2" width="800" x="100" y="156"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="start" x="130" y="183">IN-WORLD CLOUD RAIL</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="start" x="130" y="204">Create Mode VCR / camera / undo-redo</text>
+  <rect fill="#121B24" height="64" rx="16" ry="16" stroke="#A78BD2" stroke-width="2" width="800" x="100" y="242"/>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="start" x="130" y="269">PHYSICAL POD COMPUTER</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="start" x="130" y="290">room-anchored navigation terminal</text>
+  <rect fill="#121B24" height="64" rx="16" ry="16" stroke="#B7CC63" stroke-width="2" width="800" x="100" y="328"/>
+  <text fill="#B7CC63" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="start" x="130" y="355">POPIT CONTEXT SURFACE</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="start" x="130" y="376">subject-bound tools and direct manipulation</text>
+  <rect fill="#121B24" height="64" rx="16" ry="16" stroke="#D77D8E" stroke-width="2" width="800" x="100" y="414"/>
+  <text fill="#D77D8E" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="start" x="130" y="441">WORLD-SPACE OBJECTS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="start" x="130" y="462">score bubbles, suspended panels, stage props</text>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="12" font-weight="normal" text-anchor="middle" x="500" y="500">Shared materials can rhyme; ownership, state, and meaning remain distinct.</text>
+</svg>

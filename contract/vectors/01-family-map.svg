@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ev="http://www.w3.org/2001/xml-events" xmlns:xlink="http://www.w3.org/1999/xlink" baseProfile="full" height="480px" version="1.1" viewBox="0 0 1000 480" width="1000px">
+  <defs/>
+  <rect fill="#0A0E13" height="480" rx="18" width="1000" x="0" y="0"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans Mono" font-size="17" font-weight="bold" text-anchor="start" x="35" y="38">CONNECTED FAMILY / DISTINCT PROJECTS</text>
+  <rect fill="#1E2D39" height="110" rx="22" ry="22" stroke="#55C2C2" stroke-width="3" width="260" x="370" y="185"/>
+  <text fill="#EEF0E9" font-family="DejaVu Serif" font-size="24" font-weight="bold" text-anchor="middle" x="500" y="220">OPENLOCK</text>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="13" font-weight="normal" text-anchor="middle" x="500" y="248">platform codename / continuity</text>
+  <rect fill="#121B24" height="92" rx="18" ry="18" stroke="#D8A64E" stroke-width="2" width="220" x="60" y="90"/>
+  <text fill="#D8A64E" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="170.0" y="121">CLIENTS + SHELLS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="170.0" y="148">Windows / Debian / other native surfaces</text>
+  <line stroke="#D8A64E" stroke-width="2" x1="170.0" x2="500" y1="182" y2="185"/>
+  <polygon fill="#D8A64E" points="500,185 489.66152564714076,191.0922859466108 489.7739940263623,178.72076423223925"/>
+  <rect fill="#121B24" height="82" rx="18" ry="18" stroke="#A78BD2" stroke-width="2" width="220" x="390" y="55"/>
+  <text fill="#A78BD2" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="500.0" y="86">CREATIVE TOOLS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="500.0" y="113">Popit Forge / Hero Retarget Workbench</text>
+  <line stroke="#A78BD2" stroke-width="2" x1="500.0" x2="500" y1="137" y2="185"/>
+  <polygon fill="#A78BD2" points="500,185 493.81398353814245,174.71733495957264 506.18601646185755,174.71733495957264"/>
+  <rect fill="#121B24" height="92" rx="18" ry="18" stroke="#55C2C2" stroke-width="2" width="220" x="720" y="90"/>
+  <text fill="#55C2C2" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="830.0" y="121">GAMES + WORLDS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="830.0" y="148">Confluent Dreams / shared experiences</text>
+  <line stroke="#55C2C2" stroke-width="2" x1="830.0" x2="500" y1="182" y2="185"/>
+  <polygon fill="#55C2C2" points="500,185 510.2260059736377,178.72076423223925 510.33847435285924,191.0922859466108"/>
+  <rect fill="#121B24" height="92" rx="18" ry="18" stroke="#B7CC63" stroke-width="2" width="240" x="70" y="330"/>
+  <text fill="#B7CC63" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="190.0" y="361">SIMULATIONS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="190.0" y="388">ala-cities / persistent civilian worlds</text>
+  <line stroke="#B7CC63" stroke-width="2" x1="190.0" x2="500" y1="330" y2="295"/>
+  <polygon fill="#B7CC63" points="500,295 490.47626414722504,302.3005791144654 489.088240371786,290.0066542462914"/>
+  <rect fill="#121B24" height="92" rx="18" ry="18" stroke="#D77D8E" stroke-width="2" width="240" x="380" y="345"/>
+  <text fill="#D77D8E" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="500.0" y="376">AGENT SYSTEMS</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="500.0" y="403">System-1 CUA / Axis / authorized drivers</text>
+  <line stroke="#D77D8E" stroke-width="2" x1="500.0" x2="500" y1="345" y2="295"/>
+  <polygon fill="#D77D8E" points="500,295 506.18601646185755,305.2826650404274 493.81398353814245,305.2826650404274"/>
+  <rect fill="#121B24" height="92" rx="18" ry="18" stroke="#5E94C9" stroke-width="2" width="240" x="690" y="330"/>
+  <text fill="#5E94C9" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" x="810.0" y="361">PACKAGE FAMILY</text>
+  <text fill="#EEF0E9" font-family="DejaVu Sans" font-size="11" font-weight="normal" text-anchor="middle" x="810.0" y="388">Restore / store / stream / portable content</text>
+  <line stroke="#5E94C9" stroke-width="2" x1="810.0" x2="500" y1="330" y2="295"/>
+  <polygon fill="#5E94C9" points="500,295 510.911759628214,290.0066542462914 509.52373585277496,302.3005791144654"/>
+  <text fill="#A7B2B9" font-family="DejaVu Sans" font-size="13" font-weight="normal" text-anchor="middle" x="500" y="465">One environment of participation; not one monolithic executable.</text>
+</svg>
