@@ -6,7 +6,7 @@
   "files": [
     {
       "path": "public/contour.js",
-      "origin": "docs/contour.js",
+      "origin": "ui/contour.js",
       "sha256": "6d3ffd9ab886389ef1cd38add1e5679677e45bae5d9655345fb1cad115e3f156",
       "changed": false
     },
@@ -15,6 +15,12 @@
       "origin": "docs/contour.json",
       "sha256": "4626757dcb3e4e5e25075f6f24da55da414876e912478aca7b21fa490288abff",
       "changed": true
+    },
+    {
+      "path": "public/contour-theme.css",
+      "origin": "ui/contour-theme.css",
+      "sha256": "0036366b28d96ca638578bdbe23620972bd5b471cf6aa397de56f03af785f026",
+      "changed": false
     }
   ]
 }
