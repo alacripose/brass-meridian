@@ -203,6 +203,17 @@ button:disabled {
   box-shadow: 0 0 8px rgba(185, 199, 195, 0.45);
 }
 
+/* A refused act has no sentence. The short resource goes dark and its mark stops. */
+.stat.short {
+  color: #c9744a;
+}
+
+.stat.short i {
+  background: #c9744a;
+  box-shadow: none;
+  opacity: 0.4;
+}
+
 .core {
   display: flex;
   align-items: center;

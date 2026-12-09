@@ -1,1 +1,2 @@
 {"seq":1,"at":"2026-11-19T23:18:00.000Z","ticket":"T-0016","claim":"The headless probe passes 123 checks, including chunk identity, ladder rings and skirts.","ev":"artifacts/receipts/probe.json","ok":true}
+{"seq":2,"at":"2026-12-09T07:20:00.000Z","ticket":"T-0016","claim":"The real wasm probe passes 123 checks after the pinned rebuild.","ev":"artifacts/receipts/probe.json","ok":true,"fixes":"ledger/probes/phase-07.jsonl:4"}

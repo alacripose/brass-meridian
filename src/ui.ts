@@ -55,6 +55,7 @@ export class Hud {
   private selected = -1;
   private snap: Snapshot | null = null;
   private toastTimer = 0;
+  private shortTimer = 0;
   private resetArmed = false;
   private resetTimer = 0;
 
@@ -184,6 +185,16 @@ export class Hud {
 
   hideCurtain(): void {
     this.curtain.classList.remove("show");
+  }
+
+  // A refused act names no fault. The resource that is short goes dark instead,
+  // so the player reads the cause from the counter, not from a sentence.
+  markShort(which: "brass" | "ingots"): void {
+    const el = this.root.querySelector<HTMLElement>(`.stat.${which === "brass" ? "brass" : "ingot"}`);
+    if (!el) return;
+    el.classList.add("short");
+    window.clearTimeout(this.shortTimer);
+    this.shortTimer = window.setTimeout(() => el.classList.remove("short"), 900);
   }
 
   private onClick(event: MouseEvent): void {
@@ -423,7 +434,7 @@ export class Hud {
     this.sheet.setAttribute("aria-label", sheetLabel);
     this.sheetBody.innerHTML =
       this.sheetKind === "build"
-        ? this.buildSheet(snap)
+        ? this.buildSheet()
         : this.sheetKind === "map"
           ? this.mapSheet(snap)
           : this.sheetKind === "intel"
@@ -432,14 +443,13 @@ export class Hud {
     this.refreshButtons();
   }
 
-  private buildSheet(snap: Snapshot): string {
+  private buildSheet(): string {
     return `<div class="cards">${TOWERS.map((tower, kind) => {
       const cost = Math.round(this.model.towerCost(kind));
-      const disabled = snap.brass < cost ? "disabled" : "";
       return `<article class="card" data-contour="card">
         <div class="card-top"><span class="tag">${tower.tag}</span><span class="cost">${money(cost)}<i class="brass-dot" aria-hidden="true"></i></span></div>
         <h3>${tower.name}</h3>
-        <button type="button" class="primary" data-contour="card" data-act="build" data-kind="${kind}" data-need-brass="${cost}" ${disabled}>
+        <button type="button" class="primary" data-contour="card" data-act="build" data-kind="${kind}">
           ${COPY.place} · ${money(cost)}
         </button>
       </article>`;

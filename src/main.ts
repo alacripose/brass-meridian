@@ -3,7 +3,7 @@ import { GameAudio } from "./audio";
 import { COPY, DISTRICTS, TOWERS } from "./copy";
 import { clearMapMeta, parseMap, saveMapMeta } from "./map";
 import { hasSave, clearSave, loadGame, saveGame, secondsSinceSave } from "./save";
-import { Sim, placeError, type Snapshot } from "./sim";
+import { PLACE, Sim, type Snapshot } from "./sim";
 import { Hud, type HudModel } from "./ui";
 import { Battlefield, type Cell } from "./view";
 
@@ -53,6 +53,11 @@ function cancelBuild() {
 }
 
 function startBuild(kind: number) {
+  const cost = sim.towerCost(kind);
+  if (sim.snapshot().brass < cost) {
+    hud.markShort("brass");
+    return;
+  }
   state.buildKind = kind;
   state.selected = -1;
   hud.closeSheet();
@@ -76,9 +81,11 @@ function attemptPlace(cell: Cell) {
     audio.build();
     hud.showToast(`${TOWERS[kind].name}: ${COPY.built.toLowerCase()}.`, "good");
     if (sim.snapshot().brass < sim.towerCost(kind)) cancelBuild();
-  } else {
-    hud.showToast(placeError(code), "bad");
+  } else if (code === PLACE.brass) {
+    hud.markShort("brass");
   }
+  // Every other refusal is already on the field: a taken plot holds a tower,
+  // rubble is visible, and a sealed or long detour turns the plot red under the tap.
   refreshHover();
 }
 
@@ -123,15 +130,17 @@ function onTile(id: string) {
   if (kind === "city") {
     const code = sim.buildCity(index);
     if (code === 0) audio.upgrade();
-    else hud.showToast(code === -2 ? COPY.maxLevel : code === -3 ? COPY.noBrass : COPY.noIngots, "bad");
+    else if (code === -3) hud.markShort("brass");
+    else if (code === -4) hud.markShort("ingots");
     return;
   }
   if (kind === "marsh") {
     const code = sim.ecoAction(index);
     if (code >= 0) {
       if (index === 2) hud.showToast(`${COPY.marshPay} +${code}`, "good");
-    } else if (code === -5) hud.showToast(COPY.marshDry, "bad");
-    else hud.showToast(COPY.marshNeed, "bad");
+    } else if (code === -4) {
+      hud.markShort("brass");
+    }
     return;
   }
   if (kind === "line") {
@@ -143,8 +152,7 @@ function onTile(id: string) {
       sim.autoToggle(1);
       return;
     }
-    const code = sim.convoy();
-    if (code !== 0) hud.showToast(code === -3 ? COPY.lineMoving : COPY.lineEmpty, "bad");
+    sim.convoy();
     return;
   }
   if (kind === "track") {
@@ -156,9 +164,8 @@ function onTile(id: string) {
       hud.hidePlacement();
       hud.closeSheet();
       refreshHover();
-    } else if (code === -2) hud.showToast(COPY.mapLocked, "bad");
-    else if (code === -3) hud.showToast(COPY.trackMissing, "bad");
-    else if (code === -4) hud.showToast(COPY.noBrass, "bad");
+    } else if (code === -4) hud.markShort("brass");
+    // A live wave leaves the posts dark, and a district with no track has no post.
   }
 }
 
@@ -194,8 +201,8 @@ function buildHud(hasSaved: boolean) {
         audio.upgrade();
         hud.showToast(COPY.upgraded, "good");
         hud.setSelected(state.selected);
-      } else {
-        hud.showToast(code === -2 ? COPY.maxLevel : COPY.noBrass, "bad");
+      } else if (code === -3) {
+        hud.markShort("brass");
       }
     },
     onSell: () => {
@@ -213,8 +220,8 @@ function buildHud(hasSaved: boolean) {
       if (code === 0) {
         audio.upgrade();
         hud.showToast(COPY.repaired, "good");
-      } else {
-        hud.showToast(code === -2 ? COPY.coreWhole : COPY.noBrass, "bad");
+      } else if (code === -3) {
+        hud.markShort("brass");
       }
     },
     onCall: () => {

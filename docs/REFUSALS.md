@@ -14,7 +14,7 @@ The core refuses the placement, keeps the brass, and redraws the old route. Test
 
 A placement keeps a route but pushes it past 40 steps.
 
-This stops one wall from turning a wave into a long walk. The player sees "That detour is too long."
+This stops one wall from turning a wave into a long walk. The plot turns red under the tap.
 
 ## `place-occupied`
 

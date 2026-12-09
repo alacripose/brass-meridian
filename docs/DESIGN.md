@@ -8,7 +8,7 @@ Brass Meridian is a defensive settlement on an industrial frontier. The Switchya
 
 **Production.** Four city works convert time and brass into battlefield capacity. The city is small on purpose. Every building has one job.
 
-**Information.** The HUD shows the route, the next wave, the core, and every fault reason. A player should never guess why a button is disabled.
+**Information.** The HUD shows the route, the next wave and the core. A refused act names no fault: a short resource goes dark and a sealed plot turns red.
 
 ## Battlefield
 

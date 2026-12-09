@@ -1,0 +1,27 @@
+{
+  "kind": "failure-receipt",
+  "at": "2026-12-09T07:20:00Z",
+  "rows": [
+    {
+      "id": "tile-tap-miss",
+      "claim": "A tap read the ray before any frame had built the camera or the tile matrices.",
+      "measured": "TILE-DEBUG reported 15 tiles in the group and 0 hits at the foundry plot.",
+      "after": "The same tap reported 1 hit and charged 80 brass, read back as 70 from the save.",
+      "file": "src/view.ts"
+    },
+    {
+      "id": "local-contour-copy",
+      "claim": "The HUD carried a hand-written contour block beside the published shell.",
+      "measured": "popit-shell publishes ui/contour-theme.css at the roster pin; the game had a private subset.",
+      "after": "public/contour-theme.css is the pinned file, byte for byte.",
+      "file": "src/styles.css"
+    },
+    {
+      "id": "retired-prose-limits",
+      "claim": "docs/REFUSALS.md quoted 24 words per sentence and 18 per UI string.",
+      "measured": "tools/prose.mjs enforces 18 words, 3 sentences and 12 words.",
+      "after": "The refusal quotes the checker's limits.",
+      "file": "docs/REFUSALS.md"
+    }
+  ]
+}

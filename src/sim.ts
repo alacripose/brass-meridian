@@ -691,23 +691,5 @@ export class Sim {
   }
 }
 
-export function placeError(code: number): string {
-  switch (code) {
-    case PLACE.occupied:
-      return "That plot is taken.";
-    case PLACE.terrain:
-      return "Rubble blocks that plot.";
-    case PLACE.reserved:
-      return "The gate and core are fixed.";
-    case PLACE.sealed:
-      return "That would seal the route.";
-    case PLACE.budget:
-      return "That detour is too long.";
-    case PLACE.brass:
-      return "Not enough brass.";
-    case PLACE.limit:
-      return "Tower limit reached.";
-    default:
-      return "That plot is not buildable.";
-  }
-}
+// A place refusal carries a code, not a sentence: the field shows the cause, and the
+// refusal id in docs/REFUSALS.md keeps the record.
