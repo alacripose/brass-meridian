@@ -9,7 +9,7 @@
 // path, no temporary directory.
 
 import { createHash } from "node:crypto";
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, isAbsolute } from "node:path";
 
 const root = resolve(process.cwd());
@@ -24,6 +24,11 @@ const argv = process.argv.slice(2);
 const target = argv[argv.indexOf("--target") + 1];
 if (!argv.includes("--target") || !target) refuse("target-absent", "no --target");
 
+// --create writes a new file as an act of its own; --replace edits an existing one.
+const create = argv.includes("--create");
+const createText = create ? Buffer.from(argv[argv.indexOf("--create") + 1] ?? "", "base64").toString("utf8") : "";
+if (create && !createText) refuse("create-empty", "no --create content");
+
 const ops = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] !== "--replace") continue;
@@ -32,7 +37,7 @@ for (let i = 0; i < argv.length; i++) {
   if (!oldText) refuse("replace-empty", `operation ${ops.length + 1}`);
   ops.push({ oldText, newText });
 }
-if (ops.length === 0) refuse("replace-absent", "no --replace operation");
+if (!create && ops.length === 0) refuse("replace-absent", "no --replace operation");
 
 const abs = resolve(root, target);
 const rel = relative(root, abs);
@@ -40,9 +45,10 @@ if (rel.startsWith("..") || isAbsolute(rel)) refuse("outside-project", target);
 if (/^[A-Za-z]:/.test(target)) refuse("drive-path", target);
 if (/(^|\/)(temp|tmp)(\/|$)/i.test(rel)) refuse("temp-path", target);
 
-const before = readFileSync(abs);
+if (create && existsSync(abs)) refuse("target-exists", rel);
+const before = create ? Buffer.alloc(0) : readFileSync(abs);
 const beforeSha = createHash("sha256").update(before).digest("hex");
-let text = before.toString("utf8");
+let text = create ? createText : before.toString("utf8");
 
 for (const [index, op] of ops.entries()) {
   const hits = text.split(op.oldText).length - 1;
@@ -59,6 +65,7 @@ const receipt = {
   door: "tools/kit-write.mjs",
   at: new Date().toISOString(),
   target: rel.split("\\").join("/"),
+  act: create ? "create" : "edit",
   edits: ops.length,
   bytes_before: before.length,
   bytes_after: after.length,
