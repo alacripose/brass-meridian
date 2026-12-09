@@ -10,6 +10,21 @@ export type ViewOptions = {
   hover: Cell | null;
   hoverOk: boolean;
   paused: boolean;
+  eco: { soil: number; water: number; cover: number };
+  line: { buffer: number; convoy: boolean; on: boolean; rule: boolean };
+};
+
+// A world tile is a mechanic the player meets on the ground. It is not a menu
+// entry: the player taps the thing itself, and the thing shows its own state.
+export type TileKind = "city" | "marsh" | "line" | "track";
+
+export type Tile = {
+  id: string;
+  kind: TileKind;
+  index: number;
+  group: THREE.Group;
+  lamp: THREE.MeshStandardMaterial;
+  pips: THREE.Mesh[];
 };
 
 const COL = {
@@ -62,7 +77,7 @@ export class Battlefield {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly raycaster = new THREE.Raycaster();
   private readonly plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.7);
-  private readonly target = new THREE.Vector3(0, 0, -1.5);
+  private readonly target = new THREE.Vector3(0, 0, -2.5);
   private baseW = 40;
   private baseH = 32;
   private zoom = 1;
@@ -97,6 +112,8 @@ export class Battlefield {
   private rim!: THREE.DirectionalLight;
   private season = -1;
   private readonly city: Array<{ group: THREE.Group; lamp: THREE.MeshStandardMaterial }> = [];
+  private readonly tileGroup = new THREE.Group();
+  private readonly tiles: Tile[] = [];
   private readonly rubbleGroups: THREE.Group[] = [];
   private readonly dust: THREE.Points;
   private pathSig = "";
@@ -105,6 +122,7 @@ export class Battlefield {
 
   onTap: (cell: Cell) => void = () => {};
   onHover: (cell: Cell | null) => void = () => {};
+  onTile: (id: string) => void = () => {};
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -313,6 +331,8 @@ export class Battlefield {
     this.buildRubble(2, [[3, 8], [4, 8], [3, 9], [11, 2], [12, 2], [11, 3]]);
 
     this.buildCity();
+    this.buildTiles();
+    this.scene.add(this.tileGroup);
   }
 
   private applyChunks(snap: Snapshot) {
@@ -385,22 +405,9 @@ export class Battlefield {
     this.scene.add(group);
   }
 
+  // The four city works stand on the west margin of the field, in view and in
+  // reach. Each one is a tile: tap it to raise or upgrade that work.
   private buildCity() {
-    const base = new THREE.Mesh(
-      new THREE.BoxGeometry(27, 0.7, 3.4),
-      new THREE.MeshStandardMaterial({ color: 0x1a2c2e, roughness: 0.8, metalness: 0.2 }),
-    );
-    base.position.set(0, -0.1, -17.2);
-    base.receiveShadow = true;
-    this.scene.add(base);
-    const strip = new THREE.Mesh(
-      new THREE.BoxGeometry(27, 0.06, 0.12),
-      new THREE.MeshBasicMaterial({ color: COL.brass, transparent: true, opacity: 0.5 }),
-    );
-    strip.position.set(0, 0.26, -15.45);
-    this.scene.add(strip);
-
-    const xs = [-9.6, -3.2, 3.2, 9.6];
     const builders: Array<() => { group: THREE.Group; lamp: THREE.MeshStandardMaterial }> = [
       () => this.cityFoundry(),
       () => this.cityKiln(),
@@ -409,10 +416,245 @@ export class Battlefield {
     ];
     for (let i = 0; i < 4; i++) {
       const built = builders[i]();
-      built.group.position.set(xs[i], 0.25, -17.2);
+      built.group.position.set(-18.8, 0, -9.5 + i * 5);
+      const pips = this.addPips(built.group, 3);
+      built.group.userData.tile = `city:${i}`;
       this.scene.add(built.group);
       this.city.push(built);
+      this.tiles.push({ id: `city:${i}`, kind: "city", index: i, group: built.group, lamp: built.lamp, pips });
     }
+  }
+
+  private addPips(group: THREE.Group, count: number): THREE.Mesh[] {
+    const mat = new THREE.MeshStandardMaterial({
+      color: COL.brassHot,
+      emissive: 0xffa54d,
+      emissiveIntensity: 0.9,
+      roughness: 0.35,
+    });
+    const pips: THREE.Mesh[] = [];
+    for (let i = 0; i < count; i++) {
+      const pip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), mat);
+      pip.position.set(-0.55 + i * 0.55, 0.28, 1.05);
+      pip.visible = false;
+      group.add(pip);
+      pips.push(pip);
+    }
+    return pips;
+  }
+
+  // Marsh, shell line and track posts. They sit on the east margin and the north
+  // margin, so no tile takes a plot the player could build on.
+  private buildTiles() {
+    const marsh: Array<() => THREE.Group> = [
+      () => this.marshSluice(),
+      () => this.marshCover(),
+      () => this.marshReed(),
+    ];
+    for (let i = 0; i < marsh.length; i++) {
+      const group = marsh[i]();
+      group.position.set(18.8, 0, -10 + i * 4);
+      const lamp = group.userData.lamp as THREE.MeshStandardMaterial;
+      group.userData.tile = `marsh:${i}`;
+      this.tileGroup.add(group);
+      this.tiles.push({ id: `marsh:${i}`, kind: "marsh", index: i, group, lamp, pips: [] });
+    }
+
+    const line: Array<() => THREE.Group> = [
+      () => this.lineSwitch(),
+      () => this.lineRule(),
+      () => this.lineBuffer(),
+    ];
+    for (let i = 0; i < line.length; i++) {
+      const group = line[i]();
+      group.position.set(18.8, 0, 2 + i * 4);
+      const lamp = group.userData.lamp as THREE.MeshStandardMaterial;
+      group.userData.tile = `line:${i}`;
+      this.tileGroup.add(group);
+      this.tiles.push({ id: `line:${i}`, kind: "line", index: i, group, lamp, pips: [] });
+    }
+
+    for (let i = 1; i < 6; i++) {
+      const group = this.trackPost(i);
+      group.position.set(-12 + (i - 1) * 6, 0, -14.2);
+      const lamp = group.userData.lamp as THREE.MeshStandardMaterial;
+      group.userData.tile = `track:${i}`;
+      this.tileGroup.add(group);
+      this.tiles.push({ id: `track:${i}`, kind: "track", index: i, group, lamp, pips: [] });
+    }
+  }
+
+  private marshSluice(): THREE.Group {
+    const group = new THREE.Group();
+    const stone = new THREE.MeshStandardMaterial({ color: 0x3a4a48, roughness: 0.9 });
+    for (const dx of [-0.7, 0.7]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.5, 0.28), stone);
+      post.position.set(dx, 0.75, 0);
+      post.castShadow = true;
+      group.add(post);
+    }
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.26, 0.3), stone);
+    lintel.position.y = 1.55;
+    lintel.castShadow = true;
+    group.add(lintel);
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x1d3a44,
+      emissive: 0x53d6c7,
+      emissiveIntensity: 0.15,
+      roughness: 0.3,
+    });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), lamp);
+    water.rotation.x = -Math.PI / 2;
+    water.position.y = 0.06;
+    group.add(water);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private marshCover(): THREE.Group {
+    const group = new THREE.Group();
+    const soil = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.0, 1.15, 0.3, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2f3a2a, roughness: 0.95 }),
+    );
+    soil.position.y = 0.15;
+    soil.receiveShadow = true;
+    group.add(soil);
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x2a3a1c,
+      emissive: 0xbfe36b,
+      emissiveIntensity: 0.15,
+      roughness: 0.5,
+    });
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.9, 4), lamp);
+      blade.position.set(Math.cos(a) * 0.5, 0.7, Math.sin(a) * 0.5);
+      blade.rotation.z = Math.cos(a) * 0.2;
+      group.add(blade);
+    }
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private marshReed(): THREE.Group {
+    const group = new THREE.Group();
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.7, 0.85, 0.22, 8),
+      new THREE.MeshStandardMaterial({ color: 0x3a3222, roughness: 0.9 }),
+    );
+    base.position.y = 0.11;
+    group.add(base);
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x4a3a18,
+      emissive: 0xd9a85f,
+      emissiveIntensity: 0.15,
+      roughness: 0.5,
+    });
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 1.5, 4), lamp);
+      stalk.position.set(Math.cos(a) * 0.35, 0.85, Math.sin(a) * 0.35);
+      stalk.rotation.z = Math.cos(a) * 0.14;
+      group.add(stalk);
+    }
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private lineSwitch(): THREE.Group {
+    const group = new THREE.Group();
+    const post = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 1.1, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0x2a3a3b, metalness: 0.4, roughness: 0.6 }),
+    );
+    post.position.y = 0.55;
+    post.castShadow = true;
+    group.add(post);
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x3a2a14,
+      emissive: 0xffce7a,
+      emissiveIntensity: 0.1,
+      roughness: 0.4,
+    });
+    const lever = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.0, 0.14), lamp);
+    lever.position.set(0, 1.5, 0);
+    lever.rotation.z = 0.5;
+    group.add(lever);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private lineRule(): THREE.Group {
+    const group = new THREE.Group();
+    const tower = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.4, 1.7, 6),
+      new THREE.MeshStandardMaterial({ color: 0x26383a, roughness: 0.8 }),
+    );
+    tower.position.y = 0.85;
+    tower.castShadow = true;
+    group.add(tower);
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x2d4a3a,
+      emissive: 0x8fffc4,
+      emissiveIntensity: 0.1,
+      roughness: 0.4,
+    });
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), lamp);
+    beacon.position.y = 1.95;
+    group.add(beacon);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private lineBuffer(): THREE.Group {
+    const group = new THREE.Group();
+    const crate = new THREE.MeshStandardMaterial({ color: 0x3a2f1c, roughness: 0.85 });
+    for (let i = 0; i < 3; i++) {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.5, 0.8), crate);
+      box.position.set(0, 0.25 + i * 0.5, 0);
+      box.rotation.y = i * 0.3;
+      box.castShadow = true;
+      group.add(box);
+    }
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x4a3a18,
+      emissive: 0xd9a85f,
+      emissiveIntensity: 0.1,
+      roughness: 0.4,
+    });
+    const seal = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 6, 18), lamp);
+    seal.position.set(0, 1.62, 0);
+    seal.rotation.x = Math.PI / 2;
+    group.add(seal);
+    group.userData.lamp = lamp;
+    return group;
+  }
+
+  private trackPost(face: number): THREE.Group {
+    const group = new THREE.Group();
+    const rail = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.16, 2.2, 6),
+      new THREE.MeshStandardMaterial({ color: COL.brass, metalness: 0.7, roughness: 0.35 }),
+    );
+    rail.position.y = 1.1;
+    rail.castShadow = true;
+    group.add(rail);
+    const tints = [0x53d6c7, 0xbfe36b, 0xd9a85f, 0x8fb6ff, 0xc79bff, 0xe2664f];
+    const lamp = new THREE.MeshStandardMaterial({
+      color: 0x1a2c2e,
+      emissive: tints[face] ?? COL.brass,
+      emissiveIntensity: 0.25,
+      roughness: 0.35,
+    });
+    const head = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), lamp);
+    head.position.y = 2.35;
+    group.add(head);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.1, 0.1), lamp);
+    arm.position.set(0.4, 1.9, 0);
+    group.add(arm);
+    group.userData.lamp = lamp;
+    return group;
   }
 
   private cityFoundry() {
@@ -733,8 +975,32 @@ export class Battlefield {
   }
 
   private tap(clientX: number, clientY: number) {
+    const tile = this.tileAt(clientX, clientY);
+    if (tile) {
+      this.onTile(tile);
+      return;
+    }
     const cell = this.cellAt(clientX, clientY);
     if (cell) this.onTap(cell);
+  }
+
+  private tileAt(clientX: number, clientY: number): string | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const hits = this.raycaster.intersectObjects(this.tileGroup.children, true);
+    for (const hit of hits) {
+      let node: THREE.Object3D | null = hit.object;
+      while (node) {
+        const id = node.userData.tile as string | undefined;
+        if (id) return id;
+        node = node.parent;
+      }
+    }
+    return null;
   }
 
   private cellAt(clientX: number, clientY: number): Cell | null {
@@ -765,7 +1031,7 @@ export class Battlefield {
     const height = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(width, height, false);
     const aspect = Math.max(0.45, width / Math.max(1, height));
-    this.baseH = Math.max(30, 38 / aspect);
+    this.baseH = Math.max(34, 42 / aspect);
     this.baseW = this.baseH * aspect;
     this.applyCamera();
   };
@@ -1231,6 +1497,7 @@ export class Battlefield {
       built.group.scale.y = 0.72 + level * 0.16;
       built.lamp.emissiveIntensity = level > 0 ? 0.7 + level * 0.7 : 0.05;
     }
+    this.applyTiles(snap, options, now);
 
     for (let i = 0; i < this.rubbleGroups.length; i++) {
       this.rubbleGroups[i].visible = snap.map === i;
@@ -1238,5 +1505,35 @@ export class Battlefield {
 
     this.dust.rotation.y += dt * 0.006;
     this.renderer.render(this.scene, this.camera);
+  }
+
+  // Every tile shows its own state. No panel repeats it in words.
+  private applyTiles(snap: Snapshot, options: ViewOptions, now: number) {
+    const buffer = options.line.buffer;
+    const convoy = options.line.convoy;
+    const lineOn = options.line.on;
+    const ruleOn = options.line.rule;
+    for (const tile of this.tiles) {
+      if (tile.kind === "city") {
+        const level = snap.city[tile.index] ?? 0;
+        for (let i = 0; i < tile.pips.length; i++) tile.pips[i].visible = i < level;
+        continue;
+      }
+      if (tile.kind === "marsh") {
+        const value = tile.index === 0 ? options.eco.water : tile.index === 1 ? options.eco.cover : options.eco.soil;
+        tile.lamp.emissiveIntensity = 0.12 + Math.min(1, value / 100) * 1.1;
+        continue;
+      }
+      if (tile.kind === "line") {
+        if (tile.index === 0) tile.lamp.emissiveIntensity = lineOn ? 1.5 : 0.08;
+        else if (tile.index === 1) tile.lamp.emissiveIntensity = ruleOn ? 1.5 : 0.08;
+        else tile.lamp.emissiveIntensity = convoy ? 0.4 + Math.sin(now * 8) * 0.3 : 0.1 + Math.min(1, buffer / 6) * 1.2;
+        continue;
+      }
+      const here = snap.map === tile.index;
+      const raid = snap.threatDistrict === tile.index;
+      tile.lamp.emissiveIntensity = raid ? 1.6 + Math.sin(now * 6) * 0.5 : here ? 1.2 : 0.22;
+      tile.group.rotation.y = here ? Math.sin(now * 1.5) * 0.08 : 0;
+    }
   }
 }

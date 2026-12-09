@@ -41,12 +41,8 @@ const model: HudModel = {
   cityCost: (kind, level, ingots) => sim.cityCost(kind, level, ingots),
   previewCount: (kind) => sim.previewCount(kind),
   repairCost: () => sim.repairCost(),
-  mapTowerCount: (map) => sim.mapTowerCount(map),
-  trackCost: (map) => sim.trackCost(sim.snapshot().map, map),
   expedition: (field) => sim.expedition(field),
   expeditionContract: (contract, field) => sim.expeditionContract(contract, field),
-  eco: (field) => sim.eco(field),
-  automation: (field) => sim.automation(field),
   custom: (field) => sim.custom(field),
   clock: () => sim.clock(),
 };
@@ -86,6 +82,19 @@ function attemptPlace(cell: Cell) {
   refreshHover();
 }
 
+// The field is the middle of the face. Tapping a plot walks the seat there, so
+// the player moves through the world by touching the world.
+function walkSeat(cell: Cell) {
+  const tx = Math.max(0, Math.min(31, 16 + (cell.gx - 8)));
+  const tz = Math.max(0, Math.min(31, 16 + (cell.gz - 6)));
+  for (let step = 0; step < 40; step++) {
+    const dx = Math.sign(tx - Math.round(sim.worldField(1)));
+    const dz = Math.sign(tz - Math.round(sim.worldField(2)));
+    if (dx === 0 && dz === 0) break;
+    if (sim.worldStep(dx, dz) !== 0) break;
+  }
+}
+
 function onTap(cell: Cell) {
   if (!state.started) return;
   if (state.buildKind !== null) {
@@ -103,7 +112,54 @@ function onTap(cell: Cell) {
     hud.openSheet("intel");
     return;
   }
-  if (sim.cellState(cell.gx, cell.gz) !== 1) hud.showToast(COPY.tapPlot);
+  if (sim.cellState(cell.gx, cell.gz) === 0) walkSeat(cell);
+}
+
+// A world tile is the mechanic. The tile shows success; a refusal is named.
+function onTile(id: string) {
+  if (!state.started) return;
+  const [kind, raw] = id.split(":");
+  const index = Number(raw);
+  if (kind === "city") {
+    const code = sim.buildCity(index);
+    if (code === 0) audio.upgrade();
+    else hud.showToast(code === -2 ? COPY.maxLevel : code === -3 ? COPY.noBrass : COPY.noIngots, "bad");
+    return;
+  }
+  if (kind === "marsh") {
+    const code = sim.ecoAction(index);
+    if (code >= 0) {
+      if (index === 2) hud.showToast(`${COPY.marshPay} +${code}`, "good");
+    } else if (code === -5) hud.showToast(COPY.marshDry, "bad");
+    else hud.showToast(COPY.marshNeed, "bad");
+    return;
+  }
+  if (kind === "line") {
+    if (index === 0) {
+      sim.autoToggle(0);
+      return;
+    }
+    if (index === 1) {
+      sim.autoToggle(1);
+      return;
+    }
+    const code = sim.convoy();
+    if (code !== 0) hud.showToast(code === -3 ? COPY.lineMoving : COPY.lineEmpty, "bad");
+    return;
+  }
+  if (kind === "track") {
+    const code = sim.switchMap(index);
+    if (code === 0) {
+      state.selected = -1;
+      state.buildKind = null;
+      state.hover = null;
+      hud.hidePlacement();
+      hud.closeSheet();
+      refreshHover();
+    } else if (code === -2) hud.showToast(COPY.mapLocked, "bad");
+    else if (code === -3) hud.showToast(COPY.trackMissing, "bad");
+    else if (code === -4) hud.showToast(COPY.noBrass, "bad");
+  }
 }
 
 function beginRun(label?: string) {
@@ -152,49 +208,11 @@ function buildHud(hasSaved: boolean) {
         hud.closeSheet();
       }
     },
-    onCity: (kind) => {
-      const code = sim.buildCity(kind);
-      if (code === 0) {
-        audio.upgrade();
-        hud.showToast(COPY.cityBuilt, "good");
-        hud.openSheet("city");
-      } else {
-        hud.showToast(code === -2 ? COPY.maxLevel : code === -3 ? COPY.noBrass : COPY.noIngots, "bad");
-      }
-    },
-    onMap: (map) => {
-      const code = sim.switchMap(map);
-      if (code === 0) {
-        state.selected = -1;
-        state.buildKind = null;
-        state.hover = null;
-        hud.hidePlacement();
-        hud.closeSheet();
-        hud.showToast(`${COPY.traveled} ${DISTRICTS[map].name}.`, "good");
-        refreshHover();
-      } else if (code === -2) {
-        hud.showToast(COPY.mapLocked, "bad");
-      } else if (code === -3) {
-        hud.showToast(COPY.trackMissing, "bad");
-      } else if (code === -4) {
-        hud.showToast(COPY.noBrass, "bad");
-      }
-    },
-    onWorldStep: (dx, dz) => {
-      const before = sim.snapshot().world.face;
-      const code = sim.worldStep(dx, dz);
-      const after = sim.snapshot().world.face;
-      const moved = code !== 0 ? COPY.worldEdge : after !== before ? `${COPY.traveled} ${DISTRICTS[after].name}.` : COPY.worldMoved;
-      hud.showToast(moved, code === 0 ? "good" : "bad");
-      hud.openSheet("map");
-      refreshHover();
-    },
     onRepair: () => {
       const code = sim.repair();
       if (code === 0) {
         audio.upgrade();
         hud.showToast(COPY.repaired, "good");
-        hud.openSheet("intel");
       } else {
         hud.showToast(code === -2 ? COPY.coreWhole : COPY.noBrass, "bad");
       }
@@ -240,29 +258,6 @@ function buildHud(hasSaved: boolean) {
         hud.showToast(code === -4 ? COPY.contractNeed : COPY.contractBusy, "bad");
       }
     },
-    onEco: (kind) => {
-      const code = sim.ecoAction(kind);
-      if (code >= 0) {
-        if (kind === 2) hud.showToast(`${COPY.marshPay} +${code}`, "good");
-        else hud.showToast(COPY.marshDone, "good");
-      } else if (code === -5) {
-        hud.showToast(COPY.marshDry, "bad");
-      } else {
-        hud.showToast(COPY.marshNeed, "bad");
-      }
-      hud.openSheet("city");
-    },
-    onAutoToggle: (kind) => {
-      sim.autoToggle(kind);
-      hud.showToast(kind === 0 ? COPY.line : COPY.lineRule, "good");
-      hud.openSheet("city");
-    },
-    onConvoy: () => {
-      const code = sim.convoy();
-      if (code === 0) hud.showToast(COPY.lineSent, "good");
-      else hud.showToast(code === -3 ? COPY.lineMoving : COPY.lineEmpty, "bad");
-      hud.openSheet("city");
-    },
     onImportMap: (text) => {
       const check = parseMap(text);
       if (!check.ok || !check.binary || !check.map) {
@@ -295,10 +290,34 @@ function buildHud(hasSaved: boolean) {
 function installWorld() {
   world = new Battlefield(canvas);
   world.onTap = onTap;
+  world.onTile = onTile;
   world.onHover = (cell) => {
     state.hover = cell;
     refreshHover();
   };
+}
+
+// The family contour runtime is the published module, loaded from its own file.
+// It clips every painted surface that carries data-contour.
+type ContourModule = {
+  loadContour: (url?: string) => Promise<unknown>;
+  fillContours: (root: HTMLElement) => void;
+};
+
+async function loadContour() {
+  try {
+    const base = import.meta.env.BASE_URL;
+    // The module is served byte for byte from public/, so the build never rewrites
+    // it. A blob import keeps it out of the bundler and keeps its digest stable.
+    const source = await (await fetch(`${base}contour.js`)).text();
+    const blob = new Blob([source], { type: "text/javascript" });
+    const mod = (await import(/* @vite-ignore */ URL.createObjectURL(blob))) as unknown as ContourModule;
+    await mod.loadContour(new URL(`${base}contour.json`, window.location.href).href);
+    mod.fillContours(hudRoot);
+    window.setInterval(() => mod.fillContours(hudRoot), 400);
+  } catch (error) {
+    console.warn("contour runtime unavailable", error);
+  }
 }
 
 function frame(now: number) {
@@ -354,6 +373,13 @@ function frame(now: number) {
     hover: state.hover,
     hoverOk: state.hoverOk,
     paused: state.paused,
+    eco: { soil: sim.eco(0), water: sim.eco(1), cover: sim.eco(2) },
+    line: {
+      buffer: sim.automation(1),
+      convoy: sim.automation(3) > 0.5,
+      on: sim.automation(5) > 0.5,
+      rule: sim.automation(6) > 0.5,
+    },
   });
   requestAnimationFrame(frame);
 }
@@ -384,9 +410,10 @@ async function main() {
   }
   installWorld();
   buildHud(offered && resumed);
-  if (offlineGain > 0) hud.showToast(`${COPY.lineLog}: +${Math.round(offlineGain)} shells.`, "good");
+  if (offlineGain > 0) hud.showToast(`${COPY.line}: +${Math.round(offlineGain)} shells.`, "good");
   lastSnapshot = sim.snapshot();
   hud.update(lastSnapshot, { started: false, sound: false, speed: 1, paused: false });
+  void loadContour();
 
   if (boot) {
     boot.classList.add("gone");
