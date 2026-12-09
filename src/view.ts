@@ -28,6 +28,9 @@ export type Tile = {
   pips: THREE.Mesh[];
 };
 
+// See `src/view.ts` buildFarChunk: a declared exaggeration for the far rungs.
+const FAR_LIFT = 2.2;
+
 const COL = {
   floor: 0x142326,
   floorEdge: 0x0c181a,
@@ -416,6 +419,7 @@ export class Battlefield {
     if (count === 0) return;
     const position: number[] = [];
     const color: number[] = [];
+    const edges: number[] = [];
     const tints: Array<[number, number, number]> = [
       [0.17, 0.25, 0.2],
       [0.24, 0.24, 0.16],
@@ -436,20 +440,19 @@ export class Battlefield {
     const ox = cx * 32;
     const oz = cz * 32;
     if (this.farDrop === null) {
-      let lowest = Infinity;
-      for (let i = 0; i < count; i++) {
-        const o = i * QUAD_FLOATS;
-        if (quads[o] !== 3) continue;
-        lowest = Math.min(lowest, quads[o + 1] * step);
-      }
-      // Lifted above the board's own plate: the plate covers the ground the far
-      // field would otherwise sit under.
-      this.farDrop = Number.isFinite(lowest) ? lowest - 1.6 : 0;
+      // One datum for every rung: the family world's flat sea, measured at 8 m by
+      // `tools/far-spread.mjs`. A per-chunk datum would make the rungs float.
+      this.farDrop = 8;
       this.canvas.dataset.drop = this.farDrop.toFixed(2);
     }
     const drop = this.farDrop;
+    // **Declared vertical exaggeration, caller only.** The family world's own steps
+    // are about 1 m a cell (`tools/far-spread.mjs`: 16 heights over 16 m in one
+    // ring). At this camera that is a few pixels, so heights are multiplied by
+    // `FAR_LIFT` for the picture. The mesher's numbers are not changed.
+    const liftY = (y: number) => drop + (y - drop) * FAR_LIFT;
     const push = (x: number, y: number, z: number) => {
-      position.push(x, y - drop, z);
+      position.push(x, liftY(y), z);
       if (debugTint) {
         color.push(1, 0, 1);
         return;
@@ -476,6 +479,15 @@ export class Battlefield {
         push(ox + u, y, oz + v);
         push(ox + u + w, y, oz + v + h);
         push(ox + u, y, oz + v + h);
+        // The cell's own edge, at its own height: the step a reader sees when
+        // one cell stands above its neighbour.
+        const ey = liftY(y) + 0.02;
+        const ex0 = ox + u;
+        const ex1 = ox + u + w;
+        const ez0 = oz + v;
+        const ez1 = oz + v + h;
+        edges.push(ex0, ey, ez0, ex1, ey, ez0, ex1, ey, ez0, ex1, ey, ez1);
+        edges.push(ex1, ey, ez1, ex0, ey, ez1, ex0, ey, ez1, ex0, ey, ez0);
         continue;
       }
     }
@@ -492,6 +504,16 @@ export class Battlefield {
       }),
     );
     this.chunkGroup.add(mesh);
+    if (edges.length > 0) {
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(edges, 3));
+      this.chunkGroup.add(
+        new THREE.LineSegments(
+          lineGeo,
+          new THREE.LineBasicMaterial({ color: 0x8fd8cc, transparent: true, opacity: 0.35 }),
+        ),
+      );
+    }
     const sphere = mesh.geometry.boundingSphere;
     if (sphere) {
       const d = sphere.center.distanceTo(this.camera.position) - sphere.radius;
