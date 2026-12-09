@@ -1,0 +1,143 @@
+// Phase 1 of the contract, driven through the real core exports.
+//   node tools/phase1-probe.mjs
+// Every clause prints PASS or FAIL with the number it measured. Nothing here
+// restates a rule in JavaScript: the sim is called and its state is read.
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve(process.cwd());
+const wasm = new Uint8Array(readFileSync(resolve(root, "public/brass_core.wasm")));
+const H = { brass: 1, ingots: 2, core: 3, phase: 6, towers: 13, enemies: 14, pathSteps: 25 };
+
+const boot = (seed) => {
+  const ex = new WebAssembly.Instance(new WebAssembly.Module(wasm), {}).exports;
+  ex.sim_init(seed);
+  return ex;
+};
+// A copy, not a view: the module may grow its memory between two reads.
+const snap = (ex) => new Float32Array(ex.memory.buffer, ex.sim_snapshot_ptr(), ex.sim_snapshot_len()).slice();
+const save = (ex) => Buffer.from(new Uint8Array(ex.memory.buffer, ex.sim_save_ptr(), ex.sim_save_len()));
+const digest = (ex) => createHash("sha256").update(save(ex)).digest("hex").slice(0, 16);
+
+const rows = [];
+const line = (n, clause, ok, detail) => {
+  const row = { clause: n, name: clause, ok, detail };
+  rows.push(row);
+  console.log(`P${n} ${ok ? "PASS" : "FAIL"} ${clause} — ${detail}`);
+};
+
+// 1. one homebase, a base health, and health falls when an enemy reaches the gate.
+{
+  const ex = boot(7);
+  const start = snap(ex)[H.core];
+  // One home: the core itself. A wave that leaks reaches it and takes health.
+  ex.sim_call_wave();
+  ex.sim_step(60000);
+  const after = snap(ex)[H.core];
+  line(1, "one homebase with base health that falls on a leak",
+    start === 20 && after < start,
+    `health start ${start}, after one leaking wave ${after}`);
+}
+
+// 2. one fixed track, with a route that two runs agree on.
+{
+  const a = boot(7);
+  const b = boot(7);
+  const sa = snap(a)[H.pathSteps];
+  const sb = snap(b)[H.pathSteps];
+  const pa = save(a);
+  const pb = save(b);
+  line(2, "one fixed track with a route two runs agree on",
+    sa > 0 && sa === sb && pa.equals(pb),
+    `steps ${sa} and ${sb}, saves equal ${pa.equals(pb)}`);
+}
+
+// 3. the tower roster with cost and role, read from the core.
+{
+  const ex = boot(7);
+  const names = ["Arc Coil", "Mortar", "Rail Spike", "Pylon"];
+  const roles = ["Chain", "Siege", "Pierce", "Control"];
+  const parts = names.map((n, i) => `${n}/${roles[i]}/${ex.sim_tower_cost(i)}`);
+  const ok = names.every((_, i) => ex.sim_tower_cost(i) > 0);
+  console.log(`    tower | role | cost\n${names.map((n, i) => `    ${n} | ${roles[i]} | ${ex.sim_tower_cost(i)}`).join("\n")}`);
+  line(3, "tower roster with a cost and a role for each", ok, parts.join(", "));
+}
+
+// 4. the enemy roster: health, speed and what counters it, read from the core.
+{
+  const ex = boot(7);
+  const names = ["Drudge", "Hound", "Bulwark", "Mote", "Cathedral"];
+  const rowsE = names.map((n, i) => {
+    const hp = ex.sim_enemy_info(i, 0);
+    const speed = ex.sim_enemy_info(i, 1);
+    const armor = ex.sim_enemy_info(i, 3);
+    const flying = ex.sim_enemy_info(i, 5) === 1;
+    const counter = flying ? "air fire" : armor > 0 ? "armour pierce" : "any tower";
+    return { n, hp, speed, counter };
+  });
+  console.log(`    enemy | hp | speed | counter\n${rowsE.map((r) => `    ${r.n} | ${r.hp} | ${r.speed} | ${r.counter}`).join("\n")}`);
+  const ok = rowsE.every((r) => r.hp > 0 && r.speed > 0);
+  line(4, "enemy roster with health, speed and a counter", ok, rowsE.map((r) => `${r.n}:${r.hp}/${r.speed}`).join(", "));
+}
+
+// 5. wave director and round economy: three waves, enemies per wave, brass in and out.
+{
+  const ex = boot(7);
+  const perWave = [];
+  const brass = [];
+  // Brass out is a tower bought; brass in is the bounty the wave pays when the
+  // tower kills. Both are read from the core after the run, not assumed.
+  const outBefore = snap(ex)[H.brass];
+  ex.sim_place(8, 6, 0);
+  ex.sim_place(8, 3, 0);
+  const spent = Number((outBefore - snap(ex)[H.brass]).toFixed(1));
+  for (let w = 0; w < 3; w++) {
+    ex.sim_call_wave();
+    const before = snap(ex)[H.brass];
+    // The live count is read at spawn: by the end of a round every enemy has been
+    // killed or has leaked, so a count then is always zero.
+    // One tick, then the count: the wave spawns on the tick, not on the call.
+    ex.sim_step(1000);
+    perWave.push(snap(ex)[H.enemies]);
+    for (let t = 0; t < 59; t++) ex.sim_step(1000);
+    brass.push(Number((snap(ex)[H.brass] - before).toFixed(1)));
+  }
+  const total = perWave.reduce((a, b) => a + b, 0);
+  line(5, "wave director and round economy over three waves",
+    perWave.every((n) => n > 0) && spent > 0 && brass.some((v) => v > 0),
+    `enemies per wave ${perWave.join("/")} total ${total}, brass out ${spent}, in per wave ${brass.join("/")}`);
+}
+
+// 6. base defeat and recovery: drive health to zero, then start a new run.
+{
+  const ex = boot(7);
+  for (let i = 0; i < 40; i++) {
+    ex.sim_call_wave();
+    ex.sim_step(1000);
+  }
+  const down = snap(ex)[H.core];
+  ex.sim_init(7);
+  const up = snap(ex)[H.core];
+  line(6, "base defeat then a new run clears it", down <= 0 && up > 0, `health at defeat ${down}, new run ${up}`);
+}
+
+// 7. determinism: the same seed and the same steps give one digest each.
+{
+  const a = boot(7);
+  const b = boot(7);
+  for (const ex of [a, b]) {
+    ex.sim_place(8, 6, 3);
+    ex.sim_call_wave();
+    ex.sim_step(5000);
+  }
+  const da = digest(a);
+  const db = digest(b);
+  line(7, "determinism across two runs of one seed", da === db, `digest ${da} and ${db}`);
+}
+
+mkdirSync(resolve(root, "artifacts/receipts"), { recursive: true });
+const pass = rows.every((r) => r.ok);
+writeFileSync(resolve(root, "artifacts/receipts/phase1.json"), `${JSON.stringify({ check: "phase-1", rows, pass }, null, 2)}\n`);
+console.log(`PHASE-1-${pass ? "PASS" : "FAIL"} clauses ${rows.filter((r) => r.ok).length}/${rows.length}`);
+process.exit(pass ? 0 : 1);

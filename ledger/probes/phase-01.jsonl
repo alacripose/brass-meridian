@@ -1,2 +1,3 @@
 {"seq":1,"at":"2026-11-19T08:25:00.000Z","ticket":"T-0002","claim":"Route, wave, city, determinism, and save checks pass.","ev":"artifacts/receipts/probe.json","ok":true}
 {"seq":2,"at":"2026-12-09T13:46:39.340Z","ticket":"P0-0001","claim":"Phase 0 reference matrix: 8 claims, each with its artifact digest","ev":"artifacts/receipts/reference-matrix.json","ok":true}
+{"seq":3,"at":"2026-12-09T14:25:55.125Z","ticket":"P1-0001","claim":"Phase 1 probe: 6 of 7 clauses pass; P5 round economy cannot delimit a round","ev":"artifacts/receipts/phase1.json","ok":false}

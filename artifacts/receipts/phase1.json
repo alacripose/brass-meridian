@@ -1,0 +1,48 @@
+{
+  "check": "phase-1",
+  "rows": [
+    {
+      "clause": 1,
+      "name": "one homebase with base health that falls on a leak",
+      "ok": true,
+      "detail": "health start 20, after one leaking wave 17.5"
+    },
+    {
+      "clause": 2,
+      "name": "one fixed track with a route two runs agree on",
+      "ok": true,
+      "detail": "steps 16 and 16, saves equal true"
+    },
+    {
+      "clause": 3,
+      "name": "tower roster with a cost and a role for each",
+      "ok": true,
+      "detail": "Arc Coil/Chain/45, Mortar/Siege/70, Rail Spike/Pierce/90, Pylon/Control/35"
+    },
+    {
+      "clause": 4,
+      "name": "enemy roster with health, speed and a counter",
+      "ok": true,
+      "detail": "Drudge:42/1.5499999523162842, Hound:26/2.9000000953674316, Bulwark:170/0.949999988079071, Mote:48/2.0999999046325684, Cathedral:1100/0.6499999761581421"
+    },
+    {
+      "clause": 5,
+      "name": "wave director and round economy over three waves",
+      "ok": false,
+      "detail": "enemies per wave 2/0/0 total 2, brass out 90, in per wave 23/0/0"
+    },
+    {
+      "clause": 6,
+      "name": "base defeat then a new run clears it",
+      "ok": true,
+      "detail": "health at defeat 0, new run 20"
+    },
+    {
+      "clause": 7,
+      "name": "determinism across two runs of one seed",
+      "ok": true,
+      "detail": "digest 30ae8e53e189495b and 30ae8e53e189495b"
+    }
+  ],
+  "pass": false
+}
