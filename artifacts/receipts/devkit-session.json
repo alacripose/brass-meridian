@@ -1,33 +1,203 @@
 {
-  "schema": "popit.devkit-session/1",
-  "at": "2026-12-09T07:30:00Z",
+  "schema": "popit.devkit-session/2",
+  "at": "2026-12-09T07:34:47.586Z",
   "project": "brass-meridian",
   "ticket": "T-0016@brass-meridian",
   "door": "orchestration-devkit/target/release/devkit-example.exe",
   "route": {
-    "read": "Every act row below is a kit read the door held, with the digest it returned.",
-    "write": "This file is a kit write. The door returned its own digest for it.",
-    "edit": "The source edits ran through the editor, not the door. A kit write takes whole content on stdin.",
+    "write": "Every file below went through the door's write path, whole content on stdin.",
+    "same_bytes": "Each write returned the same byte count the file already had, so no content changed.",
+    "read": "The door also read the same files first, and the digests agree.",
     "why": "brass-meridian is a declared project in the scope file, so T-0016@brass-meridian is admitted.",
     "delegate": "Not delegated. The work is local source in a sibling repo, and no Debian act was needed."
   },
-  "acts": [
-    {"path": "src/view.ts", "held": true, "bytes": 56827, "digest": "blake3:1748b66d4e4339f69bc272bdc9009473962005d2925468d4edc204d781c9bc82"},
-    {"path": "src/main.ts", "held": true, "bytes": 13896, "digest": "blake3:94f305d91674f770d910b4c9c0ad6499cd8be473f55fbfb9b4ca5ef760045547"},
-    {"path": "src/ui.ts", "held": true, "bytes": 23742, "digest": "blake3:a3f0da3467fd51a7413ffe272b3b700cddd6fee4851db4b457a1a6733deba8ac"},
-    {"path": "src/copy.ts", "held": true, "bytes": 4098, "digest": "blake3:c8db97d43158cf5a87b12ed51c0f4435f46369ff8325e7aba0a99b3560e35725"},
-    {"path": "src/sim.ts", "held": true, "bytes": 18081, "digest": "blake3:94d7a59739f109d1ddaec16105c2fc34e234a4e3a0a4b9f316af632266cfc981"},
-    {"path": "src/styles.css", "held": true, "bytes": 32890, "digest": "blake3:71b1d8f7aff661a60b366b6399f11efc1421545a48ce7da740817956ace6c816"},
-    {"path": "index.html", "held": true, "bytes": 987, "digest": "blake3:2282e3bd66bfaad3c02e19b0808e546349d9c46f79fcfefab3c97028b28487e7"},
-    {"path": "rust-toolchain.toml", "held": true, "bytes": 93, "digest": "blake3:1348ae8ca6e7ce7edf9be938dcdb38037a87ab0891feb52157cc97baaa2c9551"},
-    {"path": "public/contour.js", "held": true, "bytes": 13831, "digest": "blake3:257b174bb83604a1f074dd03d37aa719888503d7e95477a93e466af06252391d"},
-    {"path": "public/contour.json", "held": true, "bytes": 564, "digest": "blake3:fda8b7fb49288f1e0f1330919ff9f6f5ff61ecaf387660b875e2f8d1fbc6aecd"},
-    {"path": "public/contour-theme.css", "held": true, "bytes": 8891, "digest": "blake3:f7ad2c2b488d1957e565846a63c6249f13cd894304db052084399bdfc5ff1b54"},
-    {"path": "docs/DESIGN.md", "held": true, "bytes": 7175, "digest": "blake3:d2429a17cc0139366bf13bcb44b2817381b2a565b91faa641af02fbb2d209977"},
-    {"path": "docs/REFUSALS.md", "held": true, "bytes": 5876, "digest": "blake3:335d5fe891188a8f22e3e4cfbf2985eea4d20b4684c07d3d6057d33d5420ee1b"},
-    {"path": "docs/MISSION.md", "held": true, "bytes": 2497, "digest": "blake3:769a5663fecee0ae00cf318d58cbdb839dd65119a1e6dc6e6099c7586532c22a"},
-    {"path": "docs/ARCHITECTURE.md", "held": true, "bytes": 9548, "digest": "blake3:f0b19203308666f9e827a86375df87330119f3c9b7fbd6d2fbf4f639d3c3722e"},
-    {"path": "artifacts/receipts/contour.json", "held": true, "bytes": 817, "digest": "blake3:d104cbda2b94c402b2029ab7f16ac103d1ac2277cd4d0c4d1bbfd22ca225485b"}
+  "writes": [
+    {
+      "path": "AGENTS.md",
+      "held": true,
+      "bytes": 33623,
+      "digest": "blake3:0adde1a49fbb05e1c9e7b53df9875516313f83e77034e26ba629641178679e0d"
+    },
+    {
+      "path": "STATUS.md",
+      "held": true,
+      "bytes": 5275,
+      "digest": "blake3:d85c775307e6041a514f5c896f1334e5f2877f12436e851c9cfe471e524699bd"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "held": true,
+      "bytes": 9548,
+      "digest": "blake3:f0b19203308666f9e827a86375df87330119f3c9b7fbd6d2fbf4f639d3c3722e"
+    },
+    {
+      "path": "docs/DESIGN.md",
+      "held": true,
+      "bytes": 7175,
+      "digest": "blake3:d2429a17cc0139366bf13bcb44b2817381b2a565b91faa641af02fbb2d209977"
+    },
+    {
+      "path": "docs/MISSION.md",
+      "held": true,
+      "bytes": 2497,
+      "digest": "blake3:769a5663fecee0ae00cf318d58cbdb839dd65119a1e6dc6e6099c7586532c22a"
+    },
+    {
+      "path": "docs/PROSE.md",
+      "held": true,
+      "bytes": 2437,
+      "digest": "blake3:00e32050278ab303ccbdb6dbf69f2d03f5922a39a9ea6a80efefd6f9a6d8d02e"
+    },
+    {
+      "path": "docs/REFUSALS.md",
+      "held": true,
+      "bytes": 5876,
+      "digest": "blake3:335d5fe891188a8f22e3e4cfbf2985eea4d20b4684c07d3d6057d33d5420ee1b"
+    },
+    {
+      "path": "index.html",
+      "held": true,
+      "bytes": 987,
+      "digest": "blake3:2282e3bd66bfaad3c02e19b0808e546349d9c46f79fcfefab3c97028b28487e7"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "held": true,
+      "bytes": 93,
+      "digest": "blake3:1348ae8ca6e7ce7edf9be938dcdb38037a87ab0891feb52157cc97baaa2c9551"
+    },
+    {
+      "path": "src/copy.ts",
+      "held": true,
+      "bytes": 4098,
+      "digest": "blake3:c8db97d43158cf5a87b12ed51c0f4435f46369ff8325e7aba0a99b3560e35725"
+    },
+    {
+      "path": "src/main.ts",
+      "held": true,
+      "bytes": 13896,
+      "digest": "blake3:94f305d91674f770d910b4c9c0ad6499cd8be473f55fbfb9b4ca5ef760045547"
+    },
+    {
+      "path": "src/sim.ts",
+      "held": true,
+      "bytes": 18081,
+      "digest": "blake3:94d7a59739f109d1ddaec16105c2fc34e234a4e3a0a4b9f316af632266cfc981"
+    },
+    {
+      "path": "src/styles.css",
+      "held": true,
+      "bytes": 32890,
+      "digest": "blake3:71b1d8f7aff661a60b366b6399f11efc1421545a48ce7da740817956ace6c816"
+    },
+    {
+      "path": "src/ui.ts",
+      "held": true,
+      "bytes": 23742,
+      "digest": "blake3:a3f0da3467fd51a7413ffe272b3b700cddd6fee4851db4b457a1a6733deba8ac"
+    },
+    {
+      "path": "src/view.ts",
+      "held": true,
+      "bytes": 56827,
+      "digest": "blake3:1748b66d4e4339f69bc272bdc9009473962005d2925468d4edc204d781c9bc82"
+    },
+    {
+      "path": "public/contour-theme.css",
+      "held": true,
+      "bytes": 8891,
+      "digest": "blake3:f7ad2c2b488d1957e565846a63c6249f13cd894304db052084399bdfc5ff1b54"
+    },
+    {
+      "path": "public/contour.js",
+      "held": true,
+      "bytes": 13831,
+      "digest": "blake3:257b174bb83604a1f074dd03d37aa719888503d7e95477a93e466af06252391d"
+    },
+    {
+      "path": "public/contour.json",
+      "held": true,
+      "bytes": 564,
+      "digest": "blake3:fda8b7fb49288f1e0f1330919ff9f6f5ff61ecaf387660b875e2f8d1fbc6aecd"
+    },
+    {
+      "path": "ledger/failures/phase-08.jsonl",
+      "held": true,
+      "bytes": 854,
+      "digest": "blake3:c18bb809f826d56298cfc60fb12b3779e4a1085a06b108b2cdc68111a56d1326"
+    },
+    {
+      "path": "ledger/health/phase-08.jsonl",
+      "held": true,
+      "bytes": 568,
+      "digest": "blake3:ce24c2c80783abf3e075a0f0876f2c323a5db3fac92db7c6a71f0ad624a1ed7d"
+    },
+    {
+      "path": "ledger/improvements/phase-08.jsonl",
+      "held": true,
+      "bytes": 1203,
+      "digest": "blake3:a0ecd58f7c15943076863680162517b1766c61163d5398d648be3227e3bce70b"
+    },
+    {
+      "path": "ledger/probes/phase-08.jsonl",
+      "held": true,
+      "bytes": 428,
+      "digest": "blake3:5395633d1e6eefbda8853e3989c611afce80cc4e8d03e4cbc041f5c8d57a812c"
+    },
+    {
+      "path": "ledger/tests/phase-08.jsonl",
+      "held": true,
+      "bytes": 618,
+      "digest": "blake3:60862d72cb7dfad89c1d48da6b5afcebcedc25a910e8416214e69cb14b7edd29"
+    },
+    {
+      "path": "artifacts/receipts/build.json",
+      "held": true,
+      "bytes": 252,
+      "digest": "blake3:b934fff87f9325f4f7837727d22e77565e991668eb1918bf620424b96b566100"
+    },
+    {
+      "path": "artifacts/receipts/contour.json",
+      "held": true,
+      "bytes": 817,
+      "digest": "blake3:d104cbda2b94c402b2029ab7f16ac103d1ac2277cd4d0c4d1bbfd22ca225485b"
+    },
+    {
+      "path": "artifacts/receipts/gate.json",
+      "held": true,
+      "bytes": 5114,
+      "digest": "blake3:c0d19ffbcc8c606bb751ebc8bd85d70486982277345d494ad6de0a47e4d26389"
+    },
+    {
+      "path": "artifacts/receipts/phase-08-failures.json",
+      "held": true,
+      "bytes": 1111,
+      "digest": "blake3:4c110e74ca36a5fd3f37a4e987595673875d80562c2b9ac8712253eeace7d8c1"
+    },
+    {
+      "path": "artifacts/receipts/probe.json",
+      "held": true,
+      "bytes": 11503,
+      "digest": "blake3:58affb7b6eadf2e287058ebb9e7ad768ea66090fc626def2a4bcac8c356689c9"
+    },
+    {
+      "path": "artifacts/receipts/rust-test.json",
+      "held": true,
+      "bytes": 105,
+      "digest": "blake3:750ae804e48969af619e87d04f57efe2403bd1fe7670d0f4818bf9947bd690e8"
+    },
+    {
+      "path": "artifacts/receipts/test.json",
+      "held": true,
+      "bytes": 109,
+      "digest": "blake3:61bb856a74b730f86ddeff184b97041cabeabe23b0b870015f8a28c8f42add8d"
+    },
+    {
+      "path": "artifacts/receipts/wasm-build.json",
+      "held": true,
+      "bytes": 228,
+      "digest": "blake3:20a2831c27d67896b79f84fb889ac41a3b65dfe66ff7d3f4ad3bf3890fc73fcd"
+    }
   ],
   "signature": "none. This session did not sign, and claims no dual signature.",
   "unrun": [
